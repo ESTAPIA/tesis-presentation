@@ -1,0 +1,77 @@
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <!-- ===== Franja superior: tablas transversales (centradas) ===== -->
+  <rect x="250" y="28" width="430" height="104" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="266" y="52" font-size="17" font-weight="700" fill="#111111">Base del esquema</text>
+  <rect x="272" y="66" width="150" height="44" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="347" y="93" font-size="18" fill="#111111" text-anchor="middle">empresas</text>
+  <rect x="442" y="66" width="218" height="44" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="551" y="93" font-size="18" fill="#111111" text-anchor="middle">secuencias_documento</text>
+
+  <rect x="720" y="28" width="280" height="104" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="736" y="52" font-size="17" font-weight="700" fill="#111111">Seguridad y acceso</text>
+  <rect x="775" y="66" width="150" height="44" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="850" y="93" font-size="18" fill="#111111" text-anchor="middle">usuarios</text>
+
+  <!-- ===== Grupos del área principal ===== -->
+  <rect x="40" y="170" width="392" height="522" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="56" y="196" font-size="17" font-weight="700" fill="#111111">Núcleo operativo</text>
+  <rect x="470" y="372" width="300" height="282" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="486" y="398" font-size="17" font-weight="700" fill="#111111">Catálogos operativos</text>
+  <rect x="815" y="272" width="430" height="420" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="831" y="298" font-size="17" font-weight="700" fill="#111111">Mantenimiento preventivo</text>
+
+  <!-- ===== Relaciones (lineas planas) ===== -->
+  <line x1="235" y1="272" x2="235" y2="326" stroke="#333333" stroke-width="1.6"/>
+  <line x1="235" y1="372" x2="235" y2="466" stroke="#333333" stroke-width="1.6"/>
+  <line x1="235" y1="512" x2="235" y2="596" stroke="#333333" stroke-width="1.6"/>
+  <line x1="320" y1="349" x2="895" y2="349" stroke="#333333" stroke-width="1.6"/>
+  <line x1="745" y1="453" x2="1000" y2="372" stroke="#333333" stroke-width="1.6"/>
+  <line x1="1030" y1="372" x2="1030" y2="466" stroke="#333333" stroke-width="1.6"/>
+  <line x1="1030" y1="512" x2="1030" y2="596" stroke="#333333" stroke-width="1.6"/>
+  <line x1="495" y1="453" x2="320" y2="611" stroke="#333333" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <line x1="495" y1="579" x2="320" y2="629" stroke="#333333" stroke-width="1.4" stroke-dasharray="5,4"/>
+
+  <!-- ===== Tablas del área principal ===== -->
+  <rect x="150" y="226" width="170" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="235" y="255" font-size="18" fill="#111111" text-anchor="middle">clientes</text>
+  <rect x="150" y="326" width="170" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="235" y="355" font-size="18" fill="#111111" text-anchor="middle">vehiculos</text>
+  <rect x="135" y="466" width="200" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="235" y="495" font-size="18" fill="#111111" text-anchor="middle">ordenes_servicio</text>
+  <rect x="150" y="596" width="170" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="235" y="625" font-size="18" fill="#111111" text-anchor="middle">items_orden</text>
+  <rect x="495" y="430" width="250" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="620" y="459" font-size="18" fill="#111111" text-anchor="middle">tipos_mantenimiento</text>
+  <rect x="495" y="556" width="250" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="620" y="585" font-size="18" fill="#111111" text-anchor="middle">productos_catalogo</text>
+  <rect x="895" y="326" width="270" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="1030" y="355" font-size="18" fill="#111111" text-anchor="middle">programas_mantenimiento</text>
+  <rect x="905" y="466" width="250" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="1030" y="495" font-size="18" fill="#111111" text-anchor="middle">alertas_mantenimiento</text>
+  <rect x="885" y="596" width="290" height="46" rx="6" fill="#F2F2F2" stroke="#333333" stroke-width="1.5"/>
+  <text x="1030" y="625" font-size="18" fill="#111111" text-anchor="middle">notificaciones_mantenimiento</text>
+
+  <!-- ===== Etiquetas de multiplicidad (1 : N · 0..1 opcional) ===== -->
+  <g font-size="17" font-weight="600" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="3.5" paint-order="stroke">
+    <text x="252" y="291" text-anchor="start">1</text>
+    <text x="252" y="320" text-anchor="start">N</text>
+    <text x="252" y="391" text-anchor="start">1</text>
+    <text x="252" y="459" text-anchor="start">N</text>
+    <text x="252" y="531" text-anchor="start">1</text>
+    <text x="252" y="589" text-anchor="start">N</text>
+    <text x="332" y="340" text-anchor="start">1</text>
+    <text x="884" y="340" text-anchor="end">N</text>
+    <text x="757" y="447" text-anchor="start">1</text>
+    <text x="988" y="392" text-anchor="end">N</text>
+    <text x="1045" y="391" text-anchor="start">1</text>
+    <text x="1045" y="459" text-anchor="start">N</text>
+    <text x="1045" y="531" text-anchor="start">1</text>
+    <text x="1045" y="589" text-anchor="start">N</text>
+    <text x="447" y="461" text-anchor="end">0..1</text>
+    <text x="352" y="601" text-anchor="start">N</text>
+    <text x="447" y="586" text-anchor="end">0..1</text>
+    <text x="352" y="623" text-anchor="start">N</text>
+  </g>
+</svg>

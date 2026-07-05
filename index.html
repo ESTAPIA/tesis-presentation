@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensa · Lubriauto Sur · PUCE</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --panel:#F4F6F8; --navy:#003078; --navy2:#14213D; --blue:#0090D8;
+    --ink:#14213D; --muted:#5F6B7A; --line:#E2E8F0; --ok:#1E7A46; --warn:#B5651D;
+    --font:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --mx:72px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%; background:#0b1626; font-family:var(--font); -webkit-font-smoothing:antialiased}
+  .deck{position:fixed; inset:0; overflow:hidden}
+  .stage{position:absolute; left:50%; top:50%; width:1280px; height:720px;
+    transform:translate(-50%,-50%) scale(1); transform-origin:center center}
+  .slide{position:absolute; inset:0; background:var(--bg); color:var(--ink);
+    opacity:0; visibility:hidden; transition:opacity .5s ease; padding:56px var(--mx) 96px;
+    display:flex; flex-direction:column}
+  .slide.is-active{opacity:1; visibility:visible}
+  .reveal{opacity:0; transform:translateY(14px)}
+  .slide.is-active .reveal{opacity:1; transform:none;
+    transition:opacity .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1);
+    transition-delay:calc(var(--i,0) * 90ms)}
+  @media (prefers-reduced-motion: reduce){ .slide,.reveal,.slide.is-active .reveal{transition:none !important; transform:none !important} }
+  .deck.nofx .slide{transition:none}
+  .deck.nofx .reveal{opacity:1 !important; transform:none !important; transition:none !important}
+
+  .accent-top{position:absolute; left:0; top:0; height:8px; width:100%;
+    background:linear-gradient(90deg,var(--navy) 0 62%, var(--blue) 62% 100%)}
+
+  .head{margin-bottom:6px}
+  .kicker{font-size:17px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); font-weight:600}
+  .head h2{font-size:42px; color:var(--navy); font-weight:700; letter-spacing:-.01em; margin-top:2px}
+  .body{flex:1; display:flex; flex-direction:column; min-height:0; padding:18px 0 0}
+
+  .foot{position:absolute; left:var(--mx); right:var(--mx); bottom:28px; display:flex;
+    align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding-top:13px}
+  .puce-mark{display:block; height:40px; width:124px; background:url(data:image/png;base64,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) no-repeat left center; background-size:contain}
+  .foot .pageno{font-size:15px; color:var(--muted); font-variant-numeric:tabular-nums; letter-spacing:.06em}
+  .foot{bottom:24px; padding-top:12px}
+  .puce-mark{height:54px; width:168px}
+
+  /* ---- Portada ---- */
+  .cover{justify-content:space-between; padding:54px var(--mx) 46px}
+  .cover-top img{height:66px}
+  .cover-main{display:flex; flex-direction:column; justify-content:center; flex:1; padding-top:4px}
+  .cover-kicker{font-size:17px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); font-weight:600; margin-bottom:18px}
+  .cover h1{font-size:45px; line-height:1.12; color:var(--navy); font-weight:700; max-width:1060px; letter-spacing:0}
+  .rule{height:3px; width:136px; background:var(--blue); margin-top:26px; border-radius:2px}
+  .meta{display:flex; gap:56px; margin-top:30px}
+  .meta .lab{font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .meta .val{font-size:21px; color:var(--navy2); font-weight:600; margin-top:4px}
+  .cover-bot{display:flex; align-items:flex-end; justify-content:space-between}
+  .inst{font-size:16px; color:var(--muted); line-height:1.55}
+  .cover-date{font-size:18px; color:var(--navy); font-weight:600; letter-spacing:.03em}
+
+  /* ---- Objetivos ---- */
+  .objbody{justify-content:flex-start; gap:26px}
+  .obj-general{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px 30px 22px}
+  .obj-general .t{font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700; margin-bottom:8px}
+  .obj-general .x{font-size:22px; color:var(--navy2); line-height:1.42; max-width:1110px}
+  .obj-general .x b{color:var(--navy)}
+  .obj-tags{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+  .obj-tag{background:#fff; border:1px solid var(--line); color:var(--navy); border-radius:999px; padding:7px 13px; font-size:14px; font-weight:700}
+  .step-label{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
+  .obj-cards{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  .ocard{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 19px 20px;
+    display:flex; flex-direction:column; gap:11px; min-height:182px}
+  .ocard .n{width:42px; height:42px; border-radius:11px; background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700}
+  .ocard .v{font-size:20px; color:var(--navy); font-weight:700}
+  .ocard .d{font-size:15.5px; color:var(--muted); line-height:1.36}
+  .ocard .d b{display:block; color:var(--navy2); font-weight:700; margin-bottom:4px}
+
+  /* ---- Contenido reusable (S2–S4) ---- */
+  .lead{font-size:24px; color:var(--ink); line-height:1.5; max-width:1090px}
+  .lead b{color:var(--navy)}
+  .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+  .metric{background:var(--panel); border-radius:14px; padding:22px 24px}
+  .metric .num{font-size:42px; font-weight:700; color:var(--navy); line-height:1}
+  .metric .txt{font-size:22px; font-weight:700; color:var(--navy); line-height:1.22}
+  .metric .lab{font-size:15.5px; color:var(--muted); margin-top:10px; line-height:1.38}
+  .soportes{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .sop{background:#fff; border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; padding:20px 22px}
+  .sop .t{font-size:22px; font-weight:700; color:var(--navy2)}
+  .sop .d{font-size:15.5px; color:var(--muted); margin-top:7px; line-height:1.4}
+  .insight{font-size:25px; color:var(--navy); font-weight:600; line-height:1.45; border-left:5px solid var(--blue); padding-left:22px}
+  .gaps{display:grid; grid-template-columns:1fr 1fr; gap:13px 34px}
+  .gapi{font-size:18px; color:var(--ink); line-height:1.4; padding-left:19px; position:relative}
+  .gapi::before{content:""; position:absolute; left:0; top:8px; width:8px; height:8px; border-radius:2px; background:var(--blue)}
+  .gapi b{color:var(--navy)}
+  .art-split{display:grid; grid-template-columns:1.16fr .84fr; gap:28px; align-items:stretch; min-height:394px; width:100%}
+  .art-left{display:flex; flex-direction:column; min-width:0}
+  .col-t{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
+  .art-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; flex:1}
+  .art-card{background:#fff; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:14px; padding:17px 18px 16px; min-height:182px}
+  .art-card .idx{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700}
+  .art-card .topic{font-size:19px; color:var(--navy); font-weight:700; margin-top:6px}
+  .art-card .line{font-size:14.5px; color:var(--ink); line-height:1.36; margin-top:11px}
+  .art-card .line span{display:block; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:2px}
+  .art-card .miss{color:var(--navy2); font-weight:600}
+  .art-gap{background:var(--navy); color:#fff; border-radius:16px; padding:30px 31px; display:flex; flex-direction:column; justify-content:center; min-width:0}
+  .art-gap .ey{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:#7CC6F0; font-weight:600}
+  .art-gap .claim{font-size:27px; line-height:1.28; font-weight:700; margin-top:18px}
+  .art-gap .claim b{color:#7CC6F0}
+  .art-chips{display:flex; flex-wrap:wrap; gap:9px; margin-top:25px}
+  .art-chip{border:1px solid rgba(124,198,240,.45); background:rgba(124,198,240,.12); color:#EAF6FF; border-radius:999px; padding:7px 12px; font-size:14px; font-weight:600}
+  .ctx2{display:grid; grid-template-columns:1.2fr .92fr; gap:44px; align-items:start; width:100%}
+  .ctx-pts{list-style:none; display:flex; flex-direction:column; gap:15px; margin-top:24px}
+  .ctx-pts li{font-size:18px; color:var(--ink); line-height:1.4; padding-left:20px; position:relative}
+  .ctx-pts li::before{content:""; position:absolute; left:0; top:8px; width:8px; height:8px; border-radius:2px; background:var(--blue)}
+  .ctx-pts li b{color:var(--navy)}
+  .mstack{display:flex; flex-direction:column; gap:18px}
+  .mstack .metric{padding:30px 28px}
+  .case-layout{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:38px; align-items:stretch; width:100%}
+  .case-left{display:flex; flex-direction:column; gap:18px; min-width:0}
+  .case-lead{font-size:24px; color:var(--ink); line-height:1.43; max-width:760px}
+  .case-lead b{color:var(--navy)}
+  .service-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .service-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:17px 18px; min-height:94px}
+  .service-card .t{font-size:18px; color:var(--navy); font-weight:700}
+  .service-card .d{font-size:15.5px; color:var(--muted); line-height:1.36; margin-top:7px}
+  .support-box{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:19px 20px}
+  .support-box .eyebrow{font-size:13.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700}
+  .support-box .title{font-size:20px; color:var(--navy2); font-weight:700; margin-top:5px}
+  .tool-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px}
+  .tool-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 13px 14px; min-height:98px}
+  .tool-card .t{font-size:16.5px; color:var(--navy); font-weight:700}
+  .tool-card .d{font-size:13.5px; color:var(--muted); line-height:1.34; margin-top:6px}
+  .case-note{font-size:18px; color:var(--navy2); line-height:1.38; font-weight:600}
+  .case-note b{color:var(--blue)}
+  .case-stats{display:grid; grid-template-rows:repeat(3,1fr); gap:14px}
+  .case-stat{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px 24px; display:flex; flex-direction:column; justify-content:center}
+  .case-stat.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+  .case-stat .num{font-size:46px; font-weight:750; color:var(--navy); line-height:1}
+  .case-stat.primary .num{color:#fff}
+  .case-stat .lab{font-size:16px; color:var(--muted); line-height:1.34; margin-top:10px}
+  .case-stat.primary .lab{color:#D9E8F7}
+  .case-stat .mini{font-size:13.5px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; font-weight:700}
+  .case-stat.primary .mini{color:#A8DDF7}
+  .lead-c{font-size:22px; color:var(--ink); line-height:1.45; max-width:1130px}
+  .lead-c b{color:var(--navy)}
+  .method{display:grid; grid-template-columns:1fr 1fr; gap:26px; width:100%}
+  .mcol{background:var(--panel); border-radius:16px; padding:24px 28px; border-top:4px solid var(--navy)}
+  .mcol.accent{border-top-color:var(--blue)}
+  .mcol .ch{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px}
+  .mcol .ch h3{font-size:22px; color:var(--navy); font-weight:700}
+  .mcol .ch span{font-size:14px; color:var(--muted)}
+  .mitem{padding:11px 0; border-top:1px solid var(--line)}
+  .mitem .t{font-size:18px; color:var(--navy2); font-weight:700}
+  .mitem .d{font-size:14.5px; color:var(--muted); margin-top:3px; line-height:1.36}
+  .mtag{display:inline-block; margin-top:14px; background:var(--navy); color:#fff; font-size:14.5px; font-weight:600; padding:8px 16px; border-radius:999px}
+  .s24-body{padding-top:20px; gap:0}
+  .s24-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px; width:100%; min-height:430px; align-items:stretch}
+  .s24-col{background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:16px; padding:28px 30px; display:flex; flex-direction:column}
+  .s24-col.accent{border-top-color:var(--blue)}
+  .s24-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--line)}
+  .s24-head h3{font-size:24px; color:var(--navy); font-weight:800}
+  .s24-head span{font-size:14px; color:var(--muted)}
+  .s24-item{padding:22px 0; border-bottom:1px solid var(--line)}
+  .s24-item:last-child{border-bottom:0; padding-bottom:0}
+  .s24-item .t{font-size:19px; color:var(--navy2); font-weight:800}
+  .s24-item .d{font-size:15px; color:var(--muted); line-height:1.35; margin-top:6px}
+  .diag-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; width:100%}
+  .diag-card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:23px 24px; min-height:250px; display:flex; flex-direction:column}
+  .diag-card h3{font-size:22px; color:var(--navy); font-weight:800; margin-bottom:14px}
+  .diag-card .d{font-size:15.5px; color:var(--muted); line-height:1.42}
+  .diag-card .e{font-size:15px; color:var(--navy2); font-weight:800; margin-top:auto; padding-top:16px; border-top:1px solid var(--line)}
+  .diag-strip{display:flex; align-items:center; justify-content:space-between; gap:22px; background:var(--navy); color:#fff; border-radius:14px; padding:18px 22px; margin-top:auto}
+  .diag-strip .l{font-size:15px; color:#A8DDF7; letter-spacing:.08em; text-transform:uppercase; font-weight:800}
+  .diag-strip .t{font-size:20px; font-weight:800}
+  .req-flow{display:grid; grid-template-columns:1fr 70px 1fr; align-items:stretch; gap:18px; width:100%}
+  .req-panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:27px 28px; min-height:300px; display:flex; flex-direction:column; justify-content:center}
+  .req-panel.accent{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .req-label{font-size:14px; color:var(--blue); letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-bottom:10px}
+  .req-panel.accent .req-label{color:#A8DDF7}
+  .req-panel h3{font-size:25px; color:var(--navy); font-weight:800; margin-bottom:14px}
+  .req-panel.accent h3{color:#fff}
+  .req-list{list-style:none; display:flex; flex-direction:column; gap:10px}
+  .req-list li{font-size:16.5px; line-height:1.35; color:var(--ink)}
+  .req-panel.accent .req-list li{color:#EAF3FA}
+  .req-list b{color:var(--navy)}
+  .req-panel.accent .req-list b{color:#fff}
+  .req-arrow{display:flex; align-items:center; justify-content:center; color:var(--blue); font-size:40px; font-weight:800}
+  .req-foot{display:flex; align-items:center; justify-content:center; gap:18px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:15.5px}
+  .req-foot b{color:var(--navy)}
+  .timeline{display:flex; align-items:stretch; width:100%}
+  .scard{flex:1; background:#fff; border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; padding:20px}
+  .scard .sn{display:flex; align-items:center; gap:11px; margin-bottom:4px}
+  .scard .sn .b{width:38px; height:38px; flex:none; border-radius:10px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700}
+  .scard .sn .ti{font-size:16.5px; color:var(--navy); font-weight:700; line-height:1.15}
+  .scard .ml{list-style:none; display:flex; flex-direction:column; gap:8px; margin-top:12px}
+  .scard .ml li{font-size:15px; color:var(--ink); line-height:1.32; padding-left:15px; position:relative}
+  .scard .ml li::before{content:""; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background:var(--blue)}
+  .tarrow{display:flex; align-items:center; color:var(--blue); font-size:22px; font-weight:700; padding:0 7px}
+  .modlbl{font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:12px}
+  .modchips{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .mchip{background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:8px 17px; font-size:15px; color:var(--navy2)}
+  .s15-body{padding-top:14px; gap:18px}
+  .s15-zones{display:grid; grid-template-columns:1fr 34px 1.08fr 34px 1fr; align-items:stretch; width:100%; gap:0}
+  .s15-zone{background:#fff; border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; padding:20px 20px 18px; min-height:292px; display:flex; flex-direction:column}
+  .s15-zone .zl{font-size:12.5px; line-height:1; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .s15-zone .zt{font-size:21px; color:var(--navy); font-weight:800; line-height:1.1; margin-top:8px}
+  .s15-zone .zd{font-size:14.8px; color:var(--muted); line-height:1.32; margin-top:7px}
+  .s15-steps{display:flex; flex-direction:column; gap:12px; margin-top:18px}
+  .s15-step{display:grid; grid-template-columns:38px 1fr; gap:12px; align-items:flex-start; padding-top:12px; border-top:1px solid var(--line)}
+  .s15-step:first-child{padding-top:0; border-top:0}
+  .s15-step .num{width:38px; height:38px; border-radius:10px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800}
+  .s15-step .st{font-size:17px; color:var(--navy); font-weight:800; line-height:1.12}
+  .s15-step .sd{font-size:14.6px; color:var(--ink); line-height:1.32; margin-top:5px}
+  .s15-zone.core{background:var(--navy); border-color:var(--navy)}
+  .s15-zone.core .zl{color:#80d4ff}
+  .s15-zone.core .zt,.s15-zone.core .s15-step .st{color:#fff}
+  .s15-zone.core .zd,.s15-zone.core .s15-step .sd{color:#dcecff}
+  .s15-zone.core .s15-step{border-top-color:rgba(255,255,255,.24)}
+  .s15-zone.core .s15-step .num{background:#fff; color:var(--navy)}
+  .s15-rule{margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.28); font-size:14.5px; line-height:1.32; color:#fff; font-weight:700}
+  .s15-bridge{display:flex; align-items:center; justify-content:center; color:var(--blue); font-size:23px; font-weight:800}
+  .s15-modbar{width:100%; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 18px; display:flex; align-items:center; gap:14px}
+  .s15-modbar .modlbl{margin:0; text-align:left; flex:none; font-size:12.5px}
+  .s15-mods{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .s15-mods .mchip{padding:6px 12px; font-size:13.8px; background:#fff}
+  .oe3-method{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%}
+  .oe3-mcard{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-height:96px}
+  .oe3-mcard .t{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .oe3-mcard .d{font-size:14.5px; color:var(--ink); line-height:1.32; margin-top:7px}
+  .oe3-mcard .d b{color:var(--navy)}
+  .timeline.sprint-roadmap .scard{padding:16px 18px}
+  .timeline.sprint-roadmap .scard .ml{gap:6px; margin-top:10px}
+  .timeline.sprint-roadmap .scard .ml li{font-size:14.5px}
+  .s14-classic{justify-content:flex-start; gap:24px; padding-top:30px}
+  .s14-method{gap:16px}
+  .s14-method .oe3-mcard{padding:18px 20px; min-height:116px}
+  .s14-method .oe3-mcard .t{font-size:16.5px}
+  .s14-method .oe3-mcard .d{font-size:16px; line-height:1.34; margin-top:10px}
+  .s14-sprints{margin-top:4px}
+  .s14-sprints .scard{min-height:205px; padding:23px 20px; display:flex; flex-direction:column; justify-content:flex-start}
+  .s14-sprints .scard .sn{align-items:flex-start}
+  .s14-sprints .scard .sn .b{width:42px; height:42px; font-size:20px}
+  .s14-sprints .scard .sn .ti{font-size:18px}
+  .s14-sprints .scard .sn .ti .sl{display:block; font-size:12.5px; line-height:1; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:800; margin-bottom:5px}
+  .s14-sprints .scard .sn .ti span:last-child{display:block}
+  .s14-sprints .scard .ml{gap:8px; margin-top:18px}
+  .s14-sprints .scard .ml li{font-size:16.3px; line-height:1.34}
+  .asis{display:flex; align-items:stretch; gap:14px; width:100%}
+  .astep{flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; justify-content:center}
+  .astep .at{font-size:18px; font-weight:700; color:var(--navy)}
+  .astep .ad{font-size:14px; color:var(--muted); margin-top:5px; line-height:1.3}
+  .aarrow{display:flex; align-items:center; color:#9aa7b4; font-size:24px; font-weight:700; padding:0 2px}
+  .afrag{flex:1.5; background:#FBF1EA; border:1.5px dashed var(--warn); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; justify-content:center}
+  .afrag .al{font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--warn); font-weight:700; margin-bottom:9px}
+  .afrag .ac{display:flex; gap:8px; flex-wrap:wrap}
+  .afrag .ac span{background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 13px; font-size:15px; color:var(--navy2); font-weight:600}
+  .problem-layout{display:grid; grid-template-columns:430px minmax(0,1fr); gap:28px; align-items:start; width:100%}
+  .problem-core{background:var(--navy); color:#fff; border-radius:16px; padding:26px 28px; display:flex; flex-direction:column}
+  .problem-core .eyebrow{font-size:13.5px; letter-spacing:.08em; text-transform:uppercase; color:#A8DDF7; font-weight:700}
+  .problem-core .title{font-size:23px; line-height:1.22; font-weight:700; margin-top:10px}
+  .support-list{margin-top:22px; border-top:1px solid rgba(255,255,255,.22)}
+  .support-item{display:grid; grid-template-columns:96px 1fr; gap:14px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.18)}
+  .support-item .name{font-size:17px; color:#fff; font-weight:700}
+  .support-item .desc{font-size:14.5px; color:#D9E8F7; line-height:1.32}
+  .problem-core .basis{font-size:13.5px; color:#A8DDF7; line-height:1.35; margin-top:14px}
+  .core-outcome{margin-top:16px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:13px 15px; font-size:16.5px; line-height:1.34; color:#fff}
+  .core-outcome b{color:#fff}
+  .problem-right{display:flex; flex-direction:column; gap:14px; min-width:0}
+  .breach-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,168px); gap:14px}
+  .breach{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 18px 17px}
+  .breach-head{display:flex; align-items:center; gap:12px}
+  .breach .n{width:34px; height:34px; flex:none; border-radius:9px; background:var(--panel); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800}
+  .breach .t{font-size:18px; color:var(--navy); font-weight:700; line-height:1.18}
+  .breach .d{font-size:14.5px; color:var(--muted); line-height:1.36; margin-top:10px}
+  .problem-bridge{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; font-size:17px; color:var(--navy2); line-height:1.34; font-weight:600}
+  .problem-bridge b{color:var(--blue)}
+  .diagnosis-strip{display:flex; align-items:center; justify-content:space-between; gap:22px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 18px}
+  .diagnosis-strip .claim{font-size:18px; color:var(--navy2); font-weight:700; line-height:1.3}
+  .diagnosis-strip .evidence{font-size:14.5px; color:var(--muted); line-height:1.35; text-align:right; max-width:430px}
+  .diagnosis-strip b{color:var(--navy)}
+  .note{font-size:16px; color:var(--muted); line-height:1.45}
+  .note b{color:var(--navy)}
+  .mods{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; width:100%}
+  .modcard{background:#fff; border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; padding:18px 20px}
+  .modcard .v{font-size:19px; font-weight:700; color:var(--navy)}
+  .modcard .d{font-size:14.5px; color:var(--muted); margin-top:6px; line-height:1.36}
+  .mods .modcard{min-height:122px}
+  .dg2{flex:1; display:flex; gap:42px; align-items:center; min-height:0; width:100%}
+  .dimg{flex:none; height:100%; display:flex; align-items:center; justify-content:center}
+  .dimg img{max-height:100%; max-width:100%; width:auto; height:auto; object-fit:contain}
+  .dtext{flex:1; min-width:0}
+  .dfull{flex:1; display:flex; align-items:center; justify-content:center; min-height:0; width:100%}
+  .dfull img{max-height:100%; max-width:100%; width:auto; height:auto}
+  .dpoints{list-style:none; display:flex; flex-direction:column; gap:13px; margin-top:16px}
+  .dpoints li{font-size:17px; color:var(--ink); line-height:1.38; padding-left:20px; position:relative}
+  .dpoints li::before{content:""; position:absolute; left:0; top:8px; width:8px; height:8px; border-radius:2px; background:var(--blue)}
+  .dpoints li b{color:var(--navy)}
+  .srow{display:flex; align-items:baseline; gap:12px; font-size:17px; padding:9px 0; border-top:1px solid var(--line)}
+  .srow:first-child{border-top:none}
+  .srow .k{flex:none; width:128px; color:var(--blue); font-weight:700}
+  .srow .v{color:var(--navy2)}
+  .s16-panel{flex:1; min-width:0; max-width:520px; display:flex; flex-direction:column; justify-content:center}
+  .s16-tag{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .s16-claim{font-size:26px; line-height:1.2; color:var(--navy2); font-weight:500; margin-top:11px}
+  .s16-claim b{color:var(--navy); font-weight:800}
+  .s16-proof-grid{display:grid; grid-template-columns:1fr; gap:9px; margin-top:16px}
+  .s16-proof{background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 14px; display:grid; grid-template-columns:38px 1fr; gap:12px; align-items:start}
+  .s16-proof .n{width:36px; height:36px; border-radius:9px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800}
+  .s16-proof .t{font-size:16.5px; line-height:1.15; color:var(--navy); font-weight:800}
+  .s16-proof .d{font-size:14.2px; line-height:1.28; color:var(--ink); margin-top:5px}
+  .s16-scope{margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-size:14.4px; line-height:1.3; color:var(--muted)}
+  .s16-scope b{color:var(--navy)}
+  .cap{font-size:17px; color:var(--muted); line-height:1.45; text-align:center; max-width:1040px; margin:4px auto 0}
+  .cap b{color:var(--navy)}
+  .acc{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; width:100%}
+  .acard{border:1px solid var(--line); border-radius:14px; padding:20px 22px; min-height:198px}
+  .acard.adm{border-top:4px solid var(--navy)}
+  .acard.con{border-top:4px solid var(--blue)}
+  .acard.pub{border-top:4px solid #9aa7b4}
+  .acard .r{font-size:20px; font-weight:700; color:var(--navy)}
+  .acard .rs{font-size:14px; color:var(--muted); margin-bottom:13px}
+  .acard ul{list-style:none; display:flex; flex-direction:column; gap:8px}
+  .acard li{font-size:15px; color:var(--ink); line-height:1.34; padding-left:16px; position:relative}
+  .acard li::before{content:""; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background:var(--blue)}
+  .acard li.no{color:var(--muted)}
+  .acard li.no::before{background:#c2ccd6}
+  .sstrip{display:flex; gap:30px; flex-wrap:wrap; background:var(--navy); color:#fff; border-radius:14px; padding:18px 26px}
+  .sstrip div{font-size:16px}
+  .sstrip b{color:#7CC6F0}
+  .arch-body{padding-top:14px; gap:14px}
+  .arch-layout{display:grid; grid-template-columns:360px 1fr; gap:28px; align-items:start; width:100%; min-height:430px}
+  .arch-diagram{display:flex; align-items:flex-start; justify-content:center; min-height:430px}
+  .arch-diagram img{max-width:100%; height:430px; width:auto; object-fit:contain}
+  .arch-side{display:flex; flex-direction:column; gap:13px; min-width:0}
+  .arch-zones{display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%}
+  .arch-zone{background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; padding:14px 16px}
+  .arch-zone.pub{border-top-color:var(--blue)}
+  .az-label{font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .az-title{font-size:19px; color:var(--navy); font-weight:800; margin-top:4px}
+  .az-desc{font-size:14px; color:var(--muted); margin-top:4px; line-height:1.28}
+  .arch-stack{display:grid; grid-template-columns:1fr; gap:9px; width:100%}
+  .arch-layer{background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 16px; min-height:74px; display:grid; grid-template-columns:125px 1fr; align-items:center; column-gap:14px}
+  .arch-layer.core{background:var(--navy); border-color:var(--navy); color:#fff}
+  .arch-layer .al-k{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .arch-layer.core .al-k{color:#A8DDF7}
+  .arch-layer .al-v{font-size:19px; font-weight:800; color:var(--navy); line-height:1.15}
+  .arch-layer.core .al-v{color:#fff}
+  .arch-layer .al-d{font-size:14px; color:var(--muted); line-height:1.28; margin-top:3px}
+  .arch-layer.core .al-d{color:#D9E8F7}
+  .arch-arrow{display:flex; align-items:center; justify-content:center; color:var(--blue); font-size:32px; font-weight:800}
+  .arch-mods{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; align-items:flex-start; gap:12px; width:100%}
+  .am-title{font-size:14px; color:var(--navy); font-weight:800; flex:none; padding-top:6px}
+  .am-chips{display:flex; flex-wrap:wrap; gap:7px}
+  .am-chips span{background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:13px; color:var(--navy2); font-weight:700}
+  .sec-body{padding-top:16px; gap:16px}
+  .sec-map{display:grid; grid-template-columns:1.22fr .78fr; gap:18px; width:100%; align-items:stretch}
+  .sec-zone{border:1px solid var(--line); border-top:4px solid var(--navy); border-radius:14px; background:#fff; padding:18px 20px; min-height:318px}
+  .sec-zone.public{border-top-color:#9aa7b4}
+  .sec-label{font-size:14px; color:var(--blue); letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-bottom:14px}
+  .sec-flow{display:grid; grid-template-columns:1fr 30px 1fr 30px 1fr; align-items:center; gap:8px}
+  .sec-step{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 13px; min-height:94px}
+  .sec-step span{display:inline-flex; width:26px; height:26px; border-radius:8px; align-items:center; justify-content:center; background:var(--navy); color:#fff; font-size:14px; font-weight:800}
+  .sec-step b{display:block; color:var(--navy); font-size:17px; margin-top:8px}
+  .sec-step small{display:block; color:var(--muted); font-size:13.5px; margin-top:2px; line-height:1.25}
+  .sec-arrow{display:flex; justify-content:center; color:var(--blue); font-size:25px; font-weight:800}
+  .sec-roles{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  .role-card{border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+  .role-card b{display:block; font-size:17px; color:var(--navy)}
+  .role-card span{display:block; font-size:14px; color:var(--muted); line-height:1.32; margin-top:4px}
+  .public-card b{display:block; color:var(--navy); font-size:22px; margin-bottom:5px}
+  .public-card span{display:block; color:var(--muted); font-size:15px; margin-bottom:13px}
+  .public-card ul{list-style:none; display:flex; flex-direction:column; gap:10px}
+  .public-card li{font-size:15.5px; color:var(--ink); line-height:1.34; padding-left:17px; position:relative}
+  .public-card li::before{content:""; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background:var(--blue)}
+  .public-card li.no{color:var(--muted)}
+  .public-card li.no::before{background:#c2ccd6}
+  .sec-strip{justify-content:space-between; width:100%}
+  .sec-proof{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%}
+  .sec-proof .sp{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 15px; display:grid; grid-template-columns:34px 1fr; gap:11px; align-items:center}
+  .sec-proof .ico{width:34px; height:34px; border-radius:10px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800}
+  .sec-proof b{display:block; font-size:16px; color:var(--navy); line-height:1.15}
+  .sec-proof span{display:block; font-size:13.5px; color:var(--muted); line-height:1.24; margin-top:3px}
+  .demoflow{display:flex; gap:14px; width:100%}
+  .dfc{flex:1; background:#fff; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:12px; padding:16px}
+  .dfc .dn{width:32px; height:32px; border-radius:8px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; margin-bottom:10px}
+  .dfc .dt{font-size:16px; font-weight:700; color:var(--navy); line-height:1.2}
+  .dfc .dd{font-size:13.5px; color:var(--muted); margin-top:5px; line-height:1.3}
+  .s17-body{padding-top:18px; gap:0; justify-content:flex-start}
+  .s17-route-only{width:100%; display:flex; flex-direction:column; gap:30px; padding-top:2px}
+  .s17-intro{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 26px}
+  .s17-intro .main{font-size:22px; line-height:1.32; color:var(--navy2); font-weight:800; max-width:1100px}
+  .s17-intro .main b{color:var(--navy)}
+  .s17-path{display:grid; grid-template-columns:1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr; align-items:stretch}
+  .s17-path-arrow{display:flex; align-items:center; justify-content:center; color:var(--blue); font-size:22px; font-weight:800}
+  .s17-step{background:#fff; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:14px; padding:22px 18px; min-height:264px; display:flex; flex-direction:column}
+  .s17-step .n{width:42px; height:42px; border-radius:11px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800}
+  .s17-step .t{font-size:19px; line-height:1.12; color:var(--navy); font-weight:800; margin-top:18px}
+  .s17-step .d{font-size:15.2px; line-height:1.34; color:var(--ink); margin-top:10px}
+  .s17-step .e{margin-top:auto; padding-top:18px; font-size:12.8px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:800}
+  .slide.demoscreen{background:var(--navy); color:#fff; justify-content:center; align-items:center; text-align:center; padding:56px}
+  .demo-shell{display:flex; flex-direction:column; align-items:center; max-width:900px; transform:translateY(-8px)}
+  .demo-kicker{font-size:16px; letter-spacing:.14em; text-transform:uppercase; color:#7CC6F0; font-weight:700; margin-bottom:18px}
+  .demoscreen .dbig{font-size:64px; font-weight:700; line-height:1.08}
+  .demoscreen .dsub{font-size:23px; color:#b9d7f1; margin-top:18px; line-height:1.35; max-width:720px}
+  .demo-actions{display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:36px}
+  .demo-open{min-height:56px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border-radius:999px; padding:0 30px; background:#fff; color:var(--navy); text-decoration:none; font-size:20px; font-weight:800; box-shadow:0 18px 38px rgba(0,0,0,.22); transition:transform .18s ease, box-shadow .18s ease}
+  .demo-open:hover{transform:translateY(-1px); box-shadow:0 22px 44px rgba(0,0,0,.27)}
+  .demo-open:focus-visible{outline:3px solid #7CC6F0; outline-offset:5px}
+  .demo-open .arr{font-size:22px; line-height:1}
+  .demoscreen .durl{font-size:17px; color:#8fc6ef; letter-spacing:.01em}
+  .res{display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px; align-items:center; width:100%}
+  .hero .big{font-size:104px; font-weight:700; line-height:.92; color:var(--navy)}
+  .hero .big.ok{color:var(--ok)}
+  .hero .unit{font-size:30px; color:var(--muted); font-weight:600; margin-left:6px}
+  .hero .lab{font-size:19px; color:var(--muted); margin-top:14px; line-height:1.42; max-width:430px}
+  .hero .lab b{color:var(--navy)}
+  .trio{display:flex; gap:36px}
+  .tcell{text-align:center}
+  .tcell .n{font-size:74px; font-weight:700; line-height:1}
+  .tcell .n.ok{color:var(--ok)}
+  .tcell .n.wn{color:var(--warn)}
+  .tcell .n.gy{color:#9aa7b4}
+  .tcell .c{font-size:14.5px; color:var(--muted); margin-top:6px}
+  .scen{display:flex; flex-direction:column}
+  .scen .row{display:flex; align-items:center; justify-content:space-between; font-size:18px; padding:11px 0; border-top:1px solid var(--line)}
+  .scen .row:first-child{border-top:none}
+  .scen .row .nm{color:var(--navy2)}
+  .scen .row .dl{font-weight:700; font-variant-numeric:tabular-nums}
+  .scen .row .dl.ok{color:var(--ok)}
+  .scen .row .dl.wn{color:var(--warn)}
+  .rlist{list-style:none; display:flex; flex-direction:column; gap:9px; margin:4px 0 0}
+  .rlist li{font-size:16px; color:var(--ink); line-height:1.36; padding-left:18px; position:relative}
+  .rlist li::before{content:""; position:absolute; left:0; top:8px; width:7px; height:7px; border-radius:2px; background:var(--warn)}
+  .ruptit{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:10px}
+  .hnote{font-size:16px; color:var(--muted); line-height:1.45}
+  .hnote b{color:var(--navy)}
+  .hbar{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:15px 22px; font-size:16px; color:var(--navy2)}
+  .hbar b{color:var(--navy)}
+  .result-body{padding-top:20px; gap:20px}
+  .result-layout{display:grid; grid-template-columns:.86fr 1.14fr; gap:34px; align-items:stretch; width:100%}
+  .result-primary{background:#fff; border:1px solid var(--line); border-radius:14px; padding:25px 28px; min-height:292px; display:flex; flex-direction:column; justify-content:center}
+  .result-label{font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800; margin-bottom:10px}
+  .score-line{display:flex; align-items:baseline; gap:10px}
+  .score-main{font-size:92px; font-weight:800; line-height:.9; color:var(--navy); font-variant-numeric:tabular-nums}
+  .score-main.ok{color:var(--ok)}
+  .score-unit{font-size:29px; color:var(--muted); font-weight:700}
+  .score-caption{font-size:19px; color:var(--muted); line-height:1.38; margin-top:14px; max-width:420px}
+  .score-caption b{color:var(--navy)}
+  .mini-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:22px}
+  .mini-stat{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 10px; text-align:center}
+  .mini-stat .n{font-size:28px; font-weight:800; line-height:1; color:var(--navy)}
+  .mini-stat .n.ok{color:var(--ok)}
+  .mini-stat .n.wn{color:var(--warn)}
+  .mini-stat .n.gy{color:#8d9aaa}
+  .mini-stat .t{font-size:13.5px; color:var(--muted); margin-top:5px; line-height:1.15}
+  .result-panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:21px 24px; display:flex; flex-direction:column; gap:14px}
+  .panel-title{font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:800}
+  .evidence-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .evidence-item{background:#fff; border:1px solid var(--line); border-radius:11px; padding:12px 14px; min-height:66px}
+  .evidence-item b{display:block; color:var(--navy); font-size:16px; line-height:1.15}
+  .evidence-item span{display:block; color:var(--muted); font-size:13.5px; line-height:1.2; margin-top:5px}
+  .obs-list{display:flex; flex-direction:column; gap:8px}
+  .obs-row{background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:grid; grid-template-columns:94px 1fr; gap:12px; align-items:start}
+  .obs-row .k{font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--warn); font-weight:800}
+  .obs-row .v{font-size:15px; color:var(--navy2); line-height:1.25}
+  .time-list{display:flex; flex-direction:column; gap:10px}
+  .time-row{background:#fff; border:1px solid var(--line); border-radius:11px; padding:12px 14px; display:grid; grid-template-columns:1fr 124px 74px; gap:12px; align-items:center}
+  .time-row .nm{font-size:16px; color:var(--navy); font-weight:800; line-height:1.15}
+  .time-row .flow{font-size:15.5px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums; text-align:right}
+  .time-row .delta{font-size:16.5px; font-weight:800; font-variant-numeric:tabular-nums; text-align:right}
+  .time-row .delta.ok{color:var(--ok)}
+  .time-row .delta.wn{color:var(--warn)}
+  .result-foot{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 20px; font-size:15.5px; color:var(--navy2); line-height:1.32}
+  .result-foot b{color:var(--navy)}
+  .sus-scale{margin-top:24px}
+  .sus-track{height:12px; background:var(--line); border-radius:999px; position:relative; overflow:visible}
+  .sus-fill{position:absolute; inset:0 auto 0 0; width:85%; background:var(--ok); border-radius:999px}
+  .sus-threshold{position:absolute; left:68%; top:-7px; width:2px; height:26px; background:var(--warn); border-radius:2px}
+  .sus-threshold span{position:absolute; top:28px; left:50%; transform:translateX(-50%); font-size:12.5px; color:var(--warn); font-weight:800; white-space:nowrap}
+  .sus-mark{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:20px}
+  .calc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .calc-card{background:#fff; border:1px solid var(--line); border-radius:11px; padding:12px 14px}
+  .calc-card .v{font-size:24px; color:var(--navy); font-weight:800; line-height:1}
+  .calc-card .t{font-size:13.5px; color:var(--muted); margin-top:6px; line-height:1.15}
+  .feedback{background:#fff; border:1px solid var(--line); border-radius:11px; padding:13px 15px; font-size:15.5px; line-height:1.32; color:var(--navy2)}
+  .feedback b{color:var(--navy)}
+  .objchk{display:flex; flex-direction:column; gap:16px}
+  .ochk{display:flex; gap:14px; align-items:flex-start}
+  .ochk .ck{flex:none; width:32px; height:32px; border-radius:9px; background:var(--ok); color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; margin-top:2px}
+  .ochk .ot{font-size:18px; color:var(--navy2); line-height:1.34}
+  .ochk .ot b{color:var(--navy)}
+  .ochk .ot .ev{color:var(--muted); font-size:15px}
+  .s23-layout{display:grid; grid-template-columns:1fr .95fr; gap:34px; align-items:stretch; width:100%; min-height:400px}
+  .s23-goals{display:flex; flex-direction:column; gap:15px}
+  .s23-goal{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 17px; min-height:88px; display:grid; grid-template-columns:36px 1fr; gap:14px; align-items:center}
+  .s23-goal .ck{width:36px; height:36px; border-radius:9px; background:var(--ok); color:#fff; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800}
+  .s23-goal .t{font-size:18px; color:var(--navy); font-weight:800; line-height:1.15}
+  .s23-goal .e{font-size:15px; color:var(--muted); line-height:1.25; margin-top:5px}
+  .s23-right{display:flex; flex-direction:column}
+  .s23-outcome{background:var(--navy); color:#fff; border-radius:16px; padding:34px 32px; flex:1; display:flex; flex-direction:column; justify-content:center}
+  .s23-outcome .label{font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:#7CC6F0; font-weight:800}
+  .s23-outcome .headline{font-size:26.5px; line-height:1.34; font-weight:700; margin-top:16px}
+  .s23-outcome .headline b{color:#7CC6F0}
+  .s23-chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:28px}
+  .s23-chip{border:1px solid rgba(124,198,240,.34); border-radius:999px; padding:9px 12px; font-size:14.5px; color:#d9efff; font-weight:700; text-align:center}
+  .pill{background:var(--panel); border-radius:10px; padding:13px 17px; font-size:17px; color:var(--navy2); line-height:1.35}
+  .pill b{color:var(--navy)}
+  .fill{background:var(--navy); color:#fff; border-radius:16px; padding:28px 30px; display:flex; flex-direction:column; justify-content:center}
+  .fill .t{font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:#7CC6F0; margin-bottom:13px}
+  .fill .x{font-size:22px; line-height:1.46; font-weight:600}
+  .fill .x b{color:#7CC6F0}
+  .closing{background:linear-gradient(180deg,#F8FBFE 0%,#EFF6FC 100%); color:var(--navy); justify-content:space-between; padding:54px var(--mx) 46px}
+  .closing .accent-top{background:linear-gradient(90deg,var(--navy) 0 54%, var(--blue) 54% 100%)}
+  .close-main{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px}
+  .close-main::after{content:""; width:168px; height:3px; border-radius:999px; background:var(--blue); margin-top:10px}
+  .closing h2{font-size:70px; line-height:1.05; color:var(--navy); font-weight:750; letter-spacing:0}
+  .close-sub{font-size:25px; color:#38566F; line-height:1.42; max-width:820px}
+  .close-logos{display:flex; align-items:center; justify-content:space-between; gap:40px; border-top:1px solid rgba(0,48,120,.14); padding-top:28px}
+  .close-logos img{display:block; object-fit:contain}
+  .close-logos img:first-child{height:64px}
+  .close-logos img:last-child{height:62px}
+
+  /* ---- HUD ---- */
+  .progress{position:fixed; left:0; bottom:0; height:4px; background:var(--blue); width:0; z-index:30; transition:width .4s ease}
+  .hint{position:fixed; left:14px; bottom:11px; font-size:12px; color:#7d8ea1; z-index:30; transition:opacity .8s ease}
+  .notes{position:fixed; left:0; right:0; bottom:0; max-height:40vh; overflow:auto; background:#0e1726;
+    color:#cdd9e5; padding:16px 22px; font-size:16px; line-height:1.55; border-top:2px solid var(--blue);
+    transform:translateY(100%); transition:transform .35s ease; z-index:40}
+  .notes.open{transform:none}
+  .notes b{color:var(--blue)}
+
+  /* ---- Divisores de objetivo (espina narrativa) ---- */
+  .ocount{font-size:16px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); font-weight:600}
+  .dvhero{display:flex; align-items:flex-start; gap:34px; margin-top:30px}
+  .dvnum{font-size:158px; line-height:.82; font-weight:800; color:transparent; -webkit-text-stroke:3px var(--navy); letter-spacing:-.02em; flex:none}
+  .dvtext{padding-top:8px; min-width:0}
+  .dvverb{font-size:60px; font-weight:800; color:var(--navy); letter-spacing:-.01em; line-height:1}
+  .dvobj{font-size:20px; color:var(--ink); margin-top:16px; line-height:1.5; max-width:880px; border-left:5px solid var(--blue); padding-left:20px; text-align:justify}
+  .dvobj b{color:var(--navy)}
+  .oe1-divider .dvhero{margin-top:26px}
+  .oe1-core{font-size:30px; line-height:1.18; font-weight:700; color:var(--ink); max-width:880px; margin-top:15px}
+  .oe1-methods{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+  .oe1-chip{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 18px; font-size:18px; font-weight:800; color:var(--navy)}
+  .oe1-purpose{font-size:22px; line-height:1.35; color:var(--ink); max-width:880px; margin-top:22px}
+  .oe1-purpose b{color:var(--navy)}
+  .oe2-divider .dvhero{margin-top:26px}
+  .oe2-core{font-size:30px; line-height:1.18; font-weight:700; color:var(--ink); max-width:900px; margin-top:15px}
+  .oe2-label{font-size:15px; color:var(--blue); letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-top:28px}
+  .oe2-components{display:flex; flex-wrap:wrap; gap:12px; margin-top:12px}
+  .oe2-chip{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 18px; font-size:18px; font-weight:800; color:var(--navy)}
+  .oe3-divider .dvhero{margin-top:26px}
+  .oe3-core{font-size:30px; line-height:1.18; font-weight:700; color:var(--ink); max-width:940px; margin-top:15px}
+  .oe3-label{font-size:15px; color:var(--blue); letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-top:28px}
+  .oe3-components{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:940px; margin-top:12px}
+  .oe3-chip{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 16px; min-height:54px; display:flex; align-items:center; font-size:17px; line-height:1.15; font-weight:800; color:var(--navy)}
+  .oe4-divider .dvhero{margin-top:26px}
+  .oe4-core{font-size:30px; line-height:1.18; font-weight:700; color:var(--ink); max-width:930px; margin-top:15px}
+  .oe4-label{font-size:15px; color:var(--blue); letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-top:28px}
+  .oe4-components{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:930px; margin-top:12px}
+  .oe4-chip{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-height:58px; display:flex; align-items:center; font-size:17px; line-height:1.15; font-weight:800; color:var(--navy)}
+  .oe4-purpose{font-size:22px; line-height:1.35; color:var(--ink); max-width:930px; margin-top:22px}
+  .oe4-purpose b{color:var(--navy)}
+  .stepper{margin-top:auto; margin-bottom:30px; display:flex; align-items:center; padding:0 4px}
+  .step{display:flex; flex-direction:column; align-items:center; gap:11px; flex:none; width:150px}
+  .dot{width:64px; height:64px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; border:2px solid var(--line); background:#fff; color:#aeb8c4; transition:.3s}
+  .step.done .dot{background:#E7F3EC; border-color:var(--ok); color:var(--ok)}
+  .step.active .dot{background:var(--navy); border-color:var(--navy); color:#fff; transform:scale(1.16); box-shadow:0 10px 24px rgba(0,48,120,.28)}
+  .slide.is-active .step.active .dot{animation:dotpop .55s cubic-bezier(.22,.61,.36,1) .35s both}
+  @keyframes dotpop{0%{transform:scale(.85)}60%{transform:scale(1.22)}100%{transform:scale(1.16)}}
+  .slab{font-size:16.5px; font-weight:700; color:#aeb8c4; text-align:center; line-height:1.15}
+  .step.done .slab{color:var(--navy)}
+  .step.active .slab{color:var(--navy); font-size:18px}
+  .rail{flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; top:-24px; overflow:hidden}
+  .rail::after{content:""; position:absolute; inset:0; width:0; background:var(--ok); transition:width .6s ease .45s}
+  .slide.is-active .rail.on::after{width:100%}
+  .deck.nofx .rail.on::after{width:100%; transition:none}
+  .deck.nofx .step.active .dot{animation:none; transform:scale(1.16)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <div class="stage" id="stage">
+
+    <section class="slide cover is-active" data-notes="Buenas tardes. Mi nombre es Edwin Tapia. Presento mi trabajo de titulación sobre el desarrollo de un prototipo de sistema web para la gestión integral de servicios y mantenimiento preventivo en Lubriauto Sur. Voy a mostrarles el problema, cómo lo resolví y la evidencia de que funciona.">
+      <div class="accent-top"></div>
+      <div class="cover-top">
+        <img class="reveal" style="--i:0" src="assets/logos/puce-80anos.png" alt="PUCE 80 años">
+      </div>
+      <div class="cover-main">
+        <div class="cover-kicker reveal" style="--i:1">Trabajo de Titulación</div>
+        <h1 class="reveal" style="--i:2">Desarrollo de un prototipo de sistema web para la gestión integral de servicios y mantenimiento preventivo en la lubricadora Lubriauto Sur</h1>
+        <div class="rule reveal" style="--i:3"></div>
+        <div class="meta">
+          <div class="reveal" style="--i:4"><div class="lab">Autor</div><div class="val">Edwin Saúl Tapia Guato</div></div>
+          <div class="reveal" style="--i:5"><div class="lab">Director</div><div class="val">Pablo Daniel Marcillo Lara</div></div>
+        </div>
+      </div>
+      <div class="cover-bot">
+        <div class="inst reveal" style="--i:6">Pontificia Universidad Católica del Ecuador<br>Ingeniería en Sistemas de Información</div>
+        <div class="cover-date reveal" style="--i:6">Quito, 2026</div>
+      </div>
+    </section>
+
+    <section class="slide" data-notes="Lubriauto Sur es una lubricadora independiente y pequeña, ubicada en Quitumbe, al sur de Quito. Atiende cerca de cuarenta vehículos por semana con un equipo de cinco personas, tres operarios y dos administrativos. Su cartera mezcla clientes particulares y empresas. Antes del prototipo, la operación combinaba libreta, Word y DOCE, pero esos soportes no estaban integrados.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El caso de estudio</div><h2 class="reveal" style="--i:0">Lubriauto Sur</h2></div>
+      <div class="body" style="padding-top:24px">
+        <div class="case-layout">
+          <div class="case-left">
+            <div class="case-lead reveal" style="--i:1">Lubricadora <b>independiente</b> ubicada en Quitumbe, al sur de Quito, con atención directa a <b>particulares y empresas</b>.</div>
+            <div class="service-grid reveal" style="--i:2">
+              <div class="service-card"><div class="t">Cambio de aceite</div><div class="d">Motor, caja y corona como servicios técnicos principales.</div></div>
+              <div class="service-card"><div class="t">Lavado vehicular</div><div class="d">Lavado completo y express dentro de la operación diaria.</div></div>
+            </div>
+            <div class="support-box reveal" style="--i:3">
+              <div class="eyebrow">Operación antes del prototipo</div>
+              <div class="title">Tres soportes útiles, pero sin integración común.</div>
+              <div class="tool-grid">
+                <div class="tool-card"><div class="t">Libreta</div><div class="d">Historial y mantenimiento preventivo.</div></div>
+                <div class="tool-card"><div class="t">Word</div><div class="d">Órdenes para clientes empresariales.</div></div>
+                <div class="tool-card"><div class="t">DOCE</div><div class="d">Facturación electrónica externa.</div></div>
+              </div>
+            </div>
+            <div class="case-note reveal" style="--i:4">El caso no parte de ausencia de control: parte de <b>controles dispersos</b>.</div>
+          </div>
+          <div class="case-stats">
+            <div class="case-stat primary reveal" style="--i:2"><div class="mini">Carga semanal</div><div class="num">≈40</div><div class="lab">vehículos atendidos en semanas habituales</div></div>
+            <div class="case-stat reveal" style="--i:3"><div class="mini">Equipo</div><div class="num">5</div><div class="lab">3 operarios y 2 personas en administración</div></div>
+            <div class="case-stat reveal" style="--i:4"><div class="mini">Cartera</div><div class="num">2</div><div class="lab">segmentos: particulares y empresas</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Esta es la base del diagnóstico. Lubriauto Sur no parte de cero: ya registra mantenimiento en una libreta, elabora órdenes en Word para clientes empresariales y factura por DOCE. El problema es que cada soporte guarda una parte de la operación y no existe una memoria única por vehículo. De esa dispersión salen cuatro brechas: historial incompleto, órdenes fragmentadas, seguimiento preventivo manual e indicadores limitados.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El problema</div><h2 class="reveal" style="--i:0">Controles dispersos, no ausencia de control</h2></div>
+      <div class="body" style="gap:18px">
+        <div class="problem-layout">
+          <div class="problem-core reveal" style="--i:1">
+            <div class="eyebrow">Patrón diagnosticado</div>
+            <div class="title">La operación sí registra, pero no construye una memoria única.</div>
+            <div class="support-list">
+              <div class="support-item"><div class="name">Libreta</div><div class="desc">Seguimiento de mantenimiento y anotaciones manuales.</div></div>
+              <div class="support-item"><div class="name">Word</div><div class="desc">Órdenes de trabajo para clientes empresariales.</div></div>
+              <div class="support-item"><div class="name">DOCE</div><div class="desc">Facturación electrónica fuera del flujo operativo.</div></div>
+            </div>
+            <div class="basis">Base: observación directa, entrevista estructurada y análisis documental.</div>
+          </div>
+          <div class="problem-right">
+            <div class="breach-grid">
+              <div class="breach reveal" style="--i:2">
+                <div class="breach-head"><div class="n">01</div><div class="t">Historial incompleto</div></div>
+                <div class="d">Los clientes particulares no siempre quedan vinculados a un historial consultable del vehículo.</div>
+              </div>
+              <div class="breach reveal" style="--i:3">
+                <div class="breach-head"><div class="n">02</div><div class="t">Órdenes fragmentadas</div></div>
+                <div class="d">La orden en Word existe para empresas, pero no acumula trazabilidad para todos los casos.</div>
+              </div>
+              <div class="breach reveal" style="--i:4">
+                <div class="breach-head"><div class="n">03</div><div class="t">Preventivo manual</div></div>
+                <div class="d">La revisión de próximos mantenimientos depende de la libreta y de seguimiento administrativo.</div>
+              </div>
+              <div class="breach reveal" style="--i:5">
+                <div class="breach-head"><div class="n">04</div><div class="t">Indicadores limitados</div></div>
+                <div class="d">No hay reportes operativos consolidados ni consulta autónoma del propietario por placa.</div>
+              </div>
+            </div>
+            <div class="problem-bridge reveal" style="--i:6">Estas brechas justifican <b>centralizar</b> historial, órdenes, mantenimiento e indicadores.</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Revisé once antecedentes en repositorios de universidades ecuatorianas. En los trabajos revisados, inventario, citas, pagos y facturación aparecen como soluciones parciales; los sistemas de mantenimiento preventivo se orientan a flotas cerradas. La brecha es integrar historial, órdenes, preventivo, indicadores y consulta por placa para una lubricadora independiente que atiende público.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El estado del arte</div><h2 class="reveal" style="--i:0">Nadie integra el ciclo completo</h2></div>
+      <div class="body" style="justify-content:center">
+        <div class="art-split">
+          <div class="art-left reveal" style="--i:1">
+            <div class="col-t">11 antecedentes revisados · soluciones parciales</div>
+            <div class="art-grid">
+              <div class="art-card">
+                <div class="idx">01 · lubricentro</div>
+                <div class="topic">Inventario y ventas</div>
+                <div class="line"><span>Resuelve</span>Stock y rotación de productos.</div>
+                <div class="line miss"><span>Deja fuera</span>Historial vehicular y preventivo.</div>
+              </div>
+              <div class="art-card">
+                <div class="idx">02 · taller automotriz</div>
+                <div class="topic">Citas, servicios y pagos</div>
+                <div class="line"><span>Resuelve</span>Agenda y flujo transaccional.</div>
+                <div class="line miss"><span>Deja fuera</span>Seguimiento técnico del vehículo.</div>
+              </div>
+              <div class="art-card">
+                <div class="idx">03 · enfoque tributario</div>
+                <div class="topic">Facturación electrónica</div>
+                <div class="line"><span>Resuelve</span>Comprobantes y obligación fiscal.</div>
+                <div class="line miss"><span>Deja fuera</span>Operación diaria e indicadores.</div>
+              </div>
+              <div class="art-card">
+                <div class="idx">04 · universo cerrado</div>
+                <div class="topic">Flotas corporativas</div>
+                <div class="line"><span>Resuelve</span>Mantenimiento de vehículos conocidos.</div>
+                <div class="line miss"><span>Deja fuera</span>Atención directa al público.</div>
+              </div>
+            </div>
+          </div>
+          <div class="art-gap reveal" style="--i:3">
+            <div class="ey">Vacío que ocupa este trabajo</div>
+            <div class="claim">Integrar el ciclo operativo de una <b>lubricadora independiente</b> que atiende público.</div>
+            <div class="art-chips">
+              <div class="art-chip">historial</div>
+              <div class="art-chip">órdenes</div>
+              <div class="art-chip">preventivo</div>
+              <div class="art-chip">indicadores</div>
+              <div class="art-chip">consulta por placa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Para resolver el problema me propuse un objetivo general y cuatro objetivos específicos. Estos cuatro son el hilo de toda la presentación: diagnosticar, diseñar, desarrollar y evaluar. Al final vuelvo a ellos para mostrar que se cumplieron.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El rumbo del trabajo</div><h2 class="reveal" style="--i:0">Objetivos</h2></div>
+      <div class="body objbody">
+        <div class="obj-general reveal" style="--i:1">
+          <div class="t">Objetivo general</div>
+          <div class="x">Desarrollar e implementar un <b>prototipo funcional de sistema web</b> para la gestión integral de servicios y el control del mantenimiento preventivo en la lubricadora Lubriauto Sur, que centralice el historial de clientes y vehículos, las órdenes de servicio y los indicadores operativos del negocio.</div>
+          <div class="obj-tags" aria-label="Alcance del objetivo general">
+            <div class="obj-tag">historial</div>
+            <div class="obj-tag">órdenes de servicio</div>
+            <div class="obj-tag">mantenimiento preventivo</div>
+            <div class="obj-tag">indicadores operativos</div>
+          </div>
+        </div>
+        <div>
+          <div class="step-label reveal" style="--i:2">Ruta de cumplimiento · cuatro objetivos específicos</div>
+          <div class="obj-cards">
+            <div class="ocard reveal" style="--i:3"><div class="n">1</div><div class="v">Diagnosticar</div><div class="d"><b>Situación actual</b>Procesos operativos y requisitos.</div></div>
+            <div class="ocard reveal" style="--i:4"><div class="n">2</div><div class="v">Diseñar</div><div class="d"><b>Solución técnica</b>Arquitectura, datos y seguridad.</div></div>
+            <div class="ocard reveal" style="--i:5"><div class="n">3</div><div class="v">Desarrollar</div><div class="d"><b>Prototipo funcional</b>Módulos operativos implementados.</div></div>
+            <div class="ocard reveal" style="--i:6"><div class="n">4</div><div class="v">Evaluar</div><div class="d"><b>Resultados</b>Eficacia, eficiencia y satisfacción.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide divider oe1-divider" data-notes="Primer objetivo específico: diagnosticar. Aquí abro el primer objetivo: entender la operación actual de Lubriauto Sur con observación directa, entrevista estructurada y análisis documental, para derivar requisitos funcionales y no funcionales. En la siguiente lámina explico cómo se cumplió.">
+      <div class="accent-top"></div>
+      <div class="ocount reveal" style="--i:0">Objetivo específico 1 de 4</div>
+      <div class="dvhero">
+        <div class="dvnum reveal" style="--i:1">01</div>
+        <div class="dvtext">
+          <div class="dvverb reveal" style="--i:2">Diagnosticar</div>
+          <div class="oe1-core reveal" style="--i:3">la situación actual de los procesos operativos de Lubriauto Sur</div>
+          <div class="oe1-methods reveal" style="--i:4">
+            <span class="oe1-chip">Observación directa</span>
+            <span class="oe1-chip">Entrevista estructurada</span>
+            <span class="oe1-chip">Análisis documental</span>
+          </div>
+          <div class="oe1-purpose reveal" style="--i:5">para identificar los <b>requisitos funcionales y no funcionales</b> del sistema.</div>
+        </div>
+      </div>
+      <div class="stepper reveal" style="--i:6">
+          <div class="step active"><div class="dot">1</div><div class="slab">Diagnosticar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">2</div><div class="slab">Diseñar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">3</div><div class="slab">Desarrollar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">4</div><div class="slab">Evaluar</div></div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Para cumplir el primer objetivo, levanté la información con tres fuentes complementarias. La observación directa permitió ver el local, el patio, los documentos y la laptop en uso. La entrevista estructurada recogió la operación cotidiana y las expectativas de la administradora. El análisis documental revisó órdenes, libreta, factura y certificado. Después clasifiqué los hallazgos como observados, declarados, inferidos o triangulados para no mezclar niveles de evidencia.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Cómo se cumplió · Objetivo 1</div><h2 class="reveal" style="--i:0">Diagnóstico triangulado</h2></div>
+      <div class="body" style="padding-top:24px; gap:22px">
+        <div class="lead-c reveal" style="--i:1">No partí de una sola fuente: contrasté lo <b>observado</b>, lo <b>declarado</b> y lo <b>documentado</b>.</div>
+        <div class="diag-grid">
+          <div class="diag-card reveal" style="--i:2">
+            <h3>Observación directa</h3>
+            <div class="d">Recorrido por recepción, patio de trabajo, documentación física y equipamiento tecnológico.</div>
+            <div class="e">Respaldo: guía de observación y registro fotográfico.</div>
+          </div>
+          <div class="diag-card reveal" style="--i:3">
+            <h3>Entrevista estructurada</h3>
+            <div class="d">Sesión con la administradora para levantar operación diaria, mantenimiento preventivo y expectativas del sistema.</div>
+            <div class="e">Respaldo: 22 preguntas organizadas por bloques.</div>
+          </div>
+          <div class="diag-card reveal" style="--i:4">
+            <h3>Análisis documental</h3>
+            <div class="d">Revisión de órdenes en Word, libreta de servicios, factura electrónica y certificado de mantenimiento.</div>
+            <div class="e">Respaldo: documentos reales usados en la operación.</div>
+          </div>
+        </div>
+        <div class="diag-strip reveal" style="--i:5">
+          <div><div class="l">Respaldo de los hallazgos</div><div class="t">Clasificados como observados, declarados, inferidos y triangulados</div></div>
+          <div class="l">Anexos B · C · E</div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="El diagnóstico no se quedó en descripción. Primero reconstruí el proceso operativo actual, de la llegada del cliente al cierre documental del servicio. El hallazgo central fue que la operación es híbrida: combina atención verbal, Word, DOCE y libreta, sin un punto común de integración. A partir de esa base definí ocho requisitos funcionales y cinco no funcionales, y también marqué fuera de alcance inventario, facturación propia e integraciones externas para mantener el prototipo dentro de los límites aprobados.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Resultado · Objetivo 1</div><h2 class="reveal" style="--i:0">Del AS-IS a requisitos</h2></div>
+      <div class="body" style="padding-top:24px; gap:22px">
+        <div class="lead-c reveal" style="--i:1">El diagnóstico se convirtió en alcance técnico: proceso actual, brechas y requisitos verificables.</div>
+        <div class="req-flow">
+          <div class="req-panel reveal" style="--i:2">
+            <div class="req-label">Diagnóstico AS-IS</div>
+            <h3>Operación híbrida y dispersa</h3>
+            <ul class="req-list">
+              <li><b>8 etapas</b> desde llegada del cliente hasta cierre documental.</li>
+              <li><b>Soportes separados</b>: atención verbal, Word, DOCE y libreta.</li>
+              <li><b>Brecha central</b>: controles existentes, pero sin integración.</li>
+            </ul>
+          </div>
+          <div class="req-arrow">&rarr;</div>
+          <div class="req-panel accent reveal" style="--i:3">
+            <div class="req-label">Requisitos definidos</div>
+            <h3>Alcance del prototipo</h3>
+            <ul class="req-list">
+              <li><b>8 RF</b>: clientes, vehículos, órdenes, historial, preventivo, alertas, reportes y consulta pública.</li>
+              <li><b>5 RNF</b>: usabilidad, rendimiento, seguridad, trazabilidad y mantenibilidad.</li>
+              <li><b>Fuera de alcance</b>: inventario, facturación propia e integraciones externas.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="req-foot reveal" style="--i:4">
+          <span><b>Base documental:</b> Capítulo III · Figura 1 · Tablas 1 y 2 · Anexos B, C y E</span>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide divider oe2-divider" data-notes="Segundo objetivo específico: diseñar. Con los requisitos definidos, aquí presento cómo el diseño técnico convierte el alcance en arquitectura web por capas, modelo de datos relacional, estructura modular y seguridad con control de acceso. Las siguientes láminas desarrollan esos componentes.">
+      <div class="accent-top"></div>
+      <div class="ocount reveal" style="--i:0">Objetivo específico 2 de 4</div>
+      <div class="dvhero">
+        <div class="dvnum reveal" style="--i:1">02</div>
+        <div class="dvtext">
+          <div class="dvverb reveal" style="--i:2">Diseñar</div>
+          <div class="oe2-core reveal" style="--i:3">la arquitectura técnica del prototipo de sistema web</div>
+          <div class="oe2-label reveal" style="--i:4">que incluya</div>
+          <div class="oe2-components reveal" style="--i:5">
+            <span class="oe2-chip">Modelo de datos relacional</span>
+            <span class="oe2-chip">Estructura modular</span>
+            <span class="oe2-chip">Seguridad y control de acceso</span>
+          </div>
+        </div>
+      </div>
+      <div class="stepper reveal" style="--i:6">
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Diagnosticar</div></div>
+          <div class="rail on"></div>
+          <div class="step active"><div class="dot">2</div><div class="slab">Diseñar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">3</div><div class="slab">Desarrollar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">4</div><div class="slab">Evaluar</div></div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La arquitectura se explica desde el diagrama. Hay dos entradas: usuario autenticado y cliente externo. Ambas llegan al frontend React, pero con rutas distintas: la zona autenticada opera con sesión y rol, mientras que la consulta pública entra por placa y con datos limitados. El backend concentra la API REST en Spring Boot como monolito modular por capas; desde ahí se conecta con PostgreSQL para persistencia y con Brevo para las notificaciones de mantenimiento.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El diseño · Objetivo 2</div><h2 class="reveal" style="--i:0">Arquitectura por capas y zonas</h2></div>
+      <div class="body arch-body">
+        <div class="arch-layout">
+          <div class="arch-diagram reveal" style="--i:1"><img src="assets/diagramas/s09_arquitectura_simplificada.svg" alt="Arquitectura general del sistema Lubriauto Sur"></div>
+          <div class="arch-side">
+            <div class="arch-zones reveal" style="--i:2">
+              <div class="arch-zone auth"><div class="az-label">Zona autenticada</div><div class="az-title">ADMIN · CONSULTA</div><div class="az-desc">Operación interna con sesión, JWT y rol.</div></div>
+              <div class="arch-zone pub"><div class="az-label">Zona pública</div><div class="az-title">Consulta por placa</div><div class="az-desc">Entrada sin sesión y con respuesta limitada.</div></div>
+            </div>
+            <div class="arch-stack reveal" style="--i:3">
+              <div class="arch-layer"><div class="al-k">Presentación</div><div><div class="al-v">React + TypeScript</div><div class="al-d">SPA con rutas públicas y autenticadas.</div></div></div>
+              <div class="arch-layer core"><div class="al-k">Lógica</div><div><div class="al-v">Spring Boot · API REST</div><div class="al-d">Monolito modular por capas.</div></div></div>
+              <div class="arch-layer"><div class="al-k">Persistencia</div><div><div class="al-v">PostgreSQL 16 + Flyway</div><div class="al-d">Integridad relacional y migraciones controladas.</div></div></div>
+            </div>
+            <div class="arch-mods reveal" style="--i:4">
+              <div class="am-title">Backend</div>
+              <div class="am-chips"><span>auth</span><span>clientes</span><span>vehículos</span><span>órdenes</span><span>mantenimiento</span><span>catálogos</span><span>reportes</span><span>público</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="El modelo de datos tiene doce tablas, agrupadas en cinco bloques. El vehículo es el centro del historial: de él se conectan las órdenes y los programas de mantenimiento. Las relaciones principales son uno a muchos; las relaciones opcionales hacia catálogos se muestran punteadas. El bloque de base del esquema reúne empresas, que identifica la organización del prototipo, y secuencias_documento, que controla la numeración anual de órdenes.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El diseño · Objetivo 2</div><h2 class="reveal" style="--i:0">Modelo de datos · 12 tablas</h2></div>
+      <div class="body" style="padding-top:6px; gap:12px">
+        <div class="dfull reveal" style="--i:1"><img src="assets/diagramas/s10_erd_multiplicidad.svg" alt="Modelo de datos (ERD)"></div>
+        <div class="cap reveal" style="--i:2"><b>Relaciones:</b> 1:N · opcionales a catálogos: 0..1 con línea punteada.</div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La seguridad se sostiene en una separación clara. La zona autenticada exige login, emite un JWT Bearer y aplica el rol antes de permitir operaciones. ADMIN concentra escritura, reportes y usuarios; CONSULTA revisa información sin modificarla. La consulta pública por placa queda fuera de la sesión: no usa token y solo devuelve datos mínimos del vehículo, servicios recientes, kilometraje y alertas próximas, sin identidad del cliente, contacto, valores económicos ni observaciones internas.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El diseño · Objetivo 2</div><h2 class="reveal" style="--i:0">Seguridad y control de acceso</h2></div>
+      <div class="body sec-body">
+        <div class="sec-map">
+          <div class="sec-zone auth reveal" style="--i:1">
+            <div class="sec-label">Zona autenticada</div>
+            <div class="sec-flow">
+              <div class="sec-step"><span>1</span><b>Acceso</b><small>correo + contraseña</small></div>
+              <div class="sec-arrow">→</div>
+              <div class="sec-step"><span>2</span><b>JWT Bearer</b><small>sesión stateless</small></div>
+              <div class="sec-arrow">→</div>
+              <div class="sec-step"><span>3</span><b>Rol</b><small>ADMIN o CONSULTA</small></div>
+            </div>
+            <div class="sec-roles">
+              <div class="role-card"><b>ADMIN</b><span>Crea, edita, cierra, reportes y usuarios.</span></div>
+              <div class="role-card"><b>CONSULTA</b><span>Lee operación y mantenimiento; sin escritura ni reportes.</span></div>
+            </div>
+          </div>
+          <div class="sec-zone public reveal" style="--i:2">
+            <div class="sec-label">Zona pública</div>
+            <div class="public-card">
+              <b>Consulta por placa</b>
+              <span>Sin inicio de sesión, con mínima exposición.</span>
+              <ul>
+                <li>Vehículo, servicios recientes, kilometraje y alertas próximas.</li>
+                <li class="no">No expone cliente, contacto, precios ni observaciones internas.</li>
+                <li class="no">No abre módulos administrativos ni rutas internas.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="sec-proof reveal" style="--i:3">
+          <div class="sp"><div class="ico">01</div><div><b>JWT Bearer</b><span>Sesión stateless para recursos protegidos.</span></div></div>
+          <div class="sp"><div class="ico">02</div><div><b>BCrypt</b><span>Contraseñas almacenadas como hash.</span></div></div>
+          <div class="sp"><div class="ico">03</div><div><b>Backend</b><span>Permisos validados antes de ejecutar.</span></div></div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide divider oe3-divider" data-notes="Tercer objetivo específico: desarrollar. Aquí abro el bloque de construcción del prototipo: acceso y roles, clientes y vehículos, órdenes de servicio, mantenimiento preventivo, dashboard e indicadores, y consulta pública por placa. En las siguientes láminas muestro cómo se implementó en cuatro sprints y cómo queda funcionando.">
+      <div class="accent-top"></div>
+      <div class="ocount reveal" style="--i:0">Objetivo específico 3 de 4</div>
+      <div class="dvhero">
+        <div class="dvnum reveal" style="--i:1">03</div>
+        <div class="dvtext">
+          <div class="dvverb reveal" style="--i:2">Desarrollar</div>
+          <div class="oe3-core reveal" style="--i:3">e implementar los <b>módulos funcionales</b> del prototipo</div>
+          <div class="oe3-label reveal" style="--i:4">alcance funcional</div>
+          <div class="oe3-components reveal" style="--i:5">
+            <span class="oe3-chip">Gestión de acceso y roles</span>
+            <span class="oe3-chip">Gestión de clientes y vehículos</span>
+            <span class="oe3-chip">Órdenes de servicio</span>
+            <span class="oe3-chip">Mantenimiento preventivo</span>
+            <span class="oe3-chip">Dashboard de reportes e indicadores</span>
+            <span class="oe3-chip">Consulta pública: historial por placa</span>
+          </div>
+        </div>
+      </div>
+      <div class="stepper reveal" style="--i:6">
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Diagnosticar</div></div>
+          <div class="rail on"></div>
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Diseñar</div></div>
+          <div class="rail on"></div>
+          <div class="step active"><div class="dot">3</div><div class="slab">Desarrollar</div></div>
+          <div class="rail"></div>
+          <div class="step"><div class="dot">4</div><div class="slab">Evaluar</div></div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="En este objetivo, Scrum Solo no se presenta como teoría adicional, sino como la forma en que se controló el desarrollo. Como era un proyecto individual, los roles de Product Owner, Scrum Master y desarrollador quedaron unificados. Dentro de cada sprint usé Kanban para ordenar bloques técnicos y cerrar solo con evidencia verificable. Después de eso, el roadmap muestra por qué el orden fue acceso, órdenes, mantenimiento y cierre con consulta pública.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El desarrollo · Objetivo 3</div><h2 class="reveal" style="--i:0">Scrum Solo + Kanban en cuatro sprints</h2></div>
+      <div class="body s14-classic">
+        <div class="lead-c reveal" style="--i:1">Así se construyó el prototipo: primero la base, luego el flujo operativo y al final la consulta pública.</div>
+        <div class="oe3-method s14-method reveal" style="--i:2">
+          <div class="oe3-mcard"><div class="t">Scrum Solo</div><div class="d"><b>Roles unificados:</b> prioridad, ejecución y revisión asumidas por el desarrollador.</div></div>
+          <div class="oe3-mcard"><div class="t">Kanban intra-sprint</div><div class="d"><b>Bloques técnicos:</b> tareas visibles, dependencias claras y cierre por criterio.</div></div>
+          <div class="oe3-mcard"><div class="t">Cierre verificable</div><div class="d"><b>Funcionalidad + evidencia + capítulo:</b> cada sprint dejó respaldo técnico y académico.</div></div>
+        </div>
+        <div class="timeline sprint-roadmap s14-sprints">
+          <div class="scard reveal" style="--i:2"><div class="sn"><div class="b">1</div><div class="ti"><span class="sl">Sprint 1</span><span>Acceso y datos base</span></div></div><ul class="ml"><li>Acceso y roles</li><li>Clientes</li><li>Vehículos</li></ul></div>
+          <div class="tarrow reveal" style="--i:3">→</div>
+          <div class="scard reveal" style="--i:3"><div class="sn"><div class="b">2</div><div class="ti"><span class="sl">Sprint 2</span><span>Núcleo transaccional</span></div></div><ul class="ml"><li>Órdenes de servicio</li><li>Historial por vehículo</li><li>Trazabilidad</li></ul></div>
+          <div class="tarrow reveal" style="--i:4">→</div>
+          <div class="scard reveal" style="--i:4"><div class="sn"><div class="b">3</div><div class="ti"><span class="sl">Sprint 3</span><span>Mantenimiento preventivo</span></div></div><ul class="ml"><li>Programas</li><li>Alertas</li><li>Catálogos</li></ul></div>
+          <div class="tarrow reveal" style="--i:5">→</div>
+          <div class="scard reveal" style="--i:5"><div class="sn"><div class="b">4</div><div class="ti"><span class="sl">Sprint 4</span><span>Cierre y consulta</span></div></div><ul class="ml"><li>Dashboard y reportes</li><li>Administración de usuarios</li><li>Consulta pública</li></ul></div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La respuesta no es un módulo aislado, sino un flujo TO-BE en tres zonas. Primero, entrada y memoria: el vehículo se identifica por placa y se recupera su historial. Segundo, atención trazable: la orden registra ítems, insumos y cierre con kilometraje. Tercero, salida operativa: el cierre alimenta mantenimiento preventivo, indicadores internos y una consulta pública limitada por placa.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">La solución · Objetivo 3</div><h2 class="reveal" style="--i:0">El flujo, ahora integrado (TO-BE)</h2></div>
+      <div class="body s15-body">
+        <div class="lead-c reveal" style="--i:1">El proceso mantiene su lógica operativa, pero ahora cada atención queda conectada por <b>placa, orden y cierre</b>.</div>
+        <div class="s15-zones reveal" style="--i:2">
+          <div class="s15-zone">
+            <div class="zl">Zona 1</div>
+            <div class="zt">Entrada y memoria</div>
+            <div class="zd">El vehículo se identifica una vez y queda asociado al cliente.</div>
+            <div class="s15-steps">
+              <div class="s15-step"><div class="num">1</div><div><div class="st">Recepción</div><div class="sd">Cliente y vehículo registrados para iniciar la atención.</div></div></div>
+              <div class="s15-step"><div class="num">2</div><div><div class="st">Historial</div><div class="sd">Búsqueda por placa para recuperar servicios previos.</div></div></div>
+            </div>
+          </div>
+          <div class="s15-bridge">→</div>
+          <div class="s15-zone core">
+            <div class="zl">Zona 2</div>
+            <div class="zt">Atención trazable</div>
+            <div class="zd">La orden concentra el trabajo realizado y deja evidencia del servicio.</div>
+            <div class="s15-steps">
+              <div class="s15-step"><div class="num">3</div><div><div class="st">Orden de servicio</div><div class="sd">Ítems, insumos, kilometraje y cierre operativo.</div></div></div>
+            </div>
+            <div class="s15-rule">El cierre alimenta historial, mantenimiento preventivo y reportes.</div>
+          </div>
+          <div class="s15-bridge">→</div>
+          <div class="s15-zone">
+            <div class="zl">Zona 3</div>
+            <div class="zt">Salida operativa</div>
+            <div class="zd">La información registrada se convierte en seguimiento y consulta.</div>
+            <div class="s15-steps">
+              <div class="s15-step"><div class="num">4</div><div><div class="st">Mantenimiento</div><div class="sd">Programa y alerta preventiva al cerrar la orden.</div></div></div>
+              <div class="s15-step"><div class="num">5</div><div><div class="st">Indicadores</div><div class="sd">Reportes internos y consulta pública limitada por placa.</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s15-modbar reveal" style="--i:4">
+          <div class="modlbl">Módulos conectados</div>
+          <div class="s15-mods">
+            <span class="mchip">Acceso y roles</span>
+            <span class="mchip">Clientes y vehículos</span>
+            <span class="mchip">Órdenes</span>
+            <span class="mchip">Preventivo</span>
+            <span class="mchip">Reportes</span>
+            <span class="mchip">Consulta pública</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Esta lámina muestra que el prototipo quedó publicado en un entorno de demostración accesible por HTTPS. Netlify sirve la SPA React/Vite; Railway ejecuta el backend Spring Boot y PostgreSQL 16; Flyway aplica las migraciones al iniciar y Brevo opera el correo transaccional. La verificación se apoya en la URL pública, la documentación Swagger/OpenAPI y el health check en estado UP. Aclaro que es un entorno de demostración para validación remota, no operación productiva plena del taller.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">El despliegue · Objetivo 3</div><h2 class="reveal" style="--i:0">Desplegado y accesible por HTTPS</h2></div>
+      <div class="body" style="padding-top:8px">
+        <div class="dg2">
+          <div class="dimg reveal" style="--i:1"><img src="assets/diagramas/s12_despliegue_corregido.svg" alt="Despliegue en entorno de demostración"></div>
+          <div class="s16-panel reveal" style="--i:2">
+            <div class="s16-tag">Evidencia del despliegue</div>
+            <div class="s16-claim">El prototipo quedó operable en un <b>entorno de demostración</b>.</div>
+            <div class="s16-proof-grid">
+              <div class="s16-proof"><div class="n">1</div><div><div class="t">Frontend público</div><div class="d">Netlify publica la SPA React/Vite y la entrega por HTTPS.</div></div></div>
+              <div class="s16-proof"><div class="n">2</div><div><div class="t">Backend y datos</div><div class="d">Railway ejecuta Spring Boot con PostgreSQL 16.</div></div></div>
+              <div class="s16-proof"><div class="n">3</div><div><div class="t">Arranque controlado</div><div class="d">Flyway migra al iniciar; Brevo opera el correo por API.</div></div></div>
+              <div class="s16-proof"><div class="n">4</div><div><div class="t">Verificación inicial</div><div class="d">URL pública, Swagger/OpenAPI y health check UP.</div></div></div>
+            </div>
+            <div class="s16-scope"><b>Alcance:</b> validación remota, no puesta en producción.</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Antes de pasar al sistema, anticipo la ruta para que la demostración tenga un orden claro. La lámina no presenta datos del caso; solo marca los cinco momentos que voy a recorrer: acceso interno, historial por placa, orden de servicio, mantenimiento preventivo y consulta pública. En cada paso señalaré qué capacidad del prototipo se está validando.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">La solución, en vivo · Objetivo 3</div><h2 class="reveal" style="--i:0">Ruta de la demostración</h2></div>
+      <div class="body s17-body">
+        <div class="s17-route-only">
+          <div class="s17-intro reveal" style="--i:1">
+            <div class="main">Se mostrará el <b>ciclo completo de atención</b>: acceso interno, historial por placa, orden de servicio, mantenimiento y consulta pública.</div>
+          </div>
+          <div class="s17-path reveal" style="--i:3">
+            <div class="s17-step"><div class="n">1</div><div class="t">Acceso interno</div><div class="d">Ingreso con rol administrador y apertura del panel.</div><div class="e">Control de acceso</div></div>
+            <div class="s17-path-arrow">→</div>
+            <div class="s17-step"><div class="n">2</div><div class="t">Historial por placa</div><div class="d">Ubicar cliente y vehículo para recuperar antecedentes.</div><div class="e">Memoria operativa</div></div>
+            <div class="s17-path-arrow">→</div>
+            <div class="s17-step"><div class="n">3</div><div class="t">Orden de servicio</div><div class="d">Registrar servicio, ítems y detalle de la atención.</div><div class="e">Trazabilidad</div></div>
+            <div class="s17-path-arrow">→</div>
+            <div class="s17-step"><div class="n">4</div><div class="t">Mantenimiento</div><div class="d">Cerrar la orden y generar seguimiento preventivo.</div><div class="e">Alerta preventiva</div></div>
+            <div class="s17-path-arrow">→</div>
+            <div class="s17-step"><div class="n">5</div><div class="t">Consulta pública</div><div class="d">Consultar por placa, sin inicio de sesión y con datos limitados.</div><div class="e">Mínima exposición</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide demoscreen" data-notes="Cambiar al sistema en vivo con el boton Abrir sistema. Si el navegador bloquea la pestaña, usar la URL visible. Recorrer la ruta preparada: acceso interno, historial por placa, orden de servicio, mantenimiento preventivo y consulta publica. El video de respaldo puede integrarse despues cuando este disponible.">
+      <div class="demo-shell">
+        <div class="demo-kicker reveal" style="--i:0">Objetivo 3 · prototipo operativo</div>
+        <div class="dbig reveal" style="--i:1">Demostración en vivo</div>
+        <div class="dsub reveal" style="--i:2">Abrir el sistema desplegado para recorrer la ruta preparada.</div>
+        <div class="demo-actions reveal" style="--i:3">
+          <a class="demo-open" href="https://lubriauto-sur.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="Abrir el sistema Lubriauto Sur en una nueva pestaña">Abrir sistema <span class="arr" aria-hidden="true">↗</span></a>
+          <div class="durl">lubriauto-sur.netlify.app</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide divider oe4-divider" data-notes="Cuarto y último objetivo: evaluar. Lo abro con tres dimensiones: eficacia con casos de aceptación, eficiencia con comparación cronometrada antes/después y satisfacción con SUS. La siguiente parte presenta los resultados.">
+      <div class="accent-top"></div>
+      <div class="ocount reveal" style="--i:0">Objetivo específico 4 de 4</div>
+      <div class="dvhero">
+        <div class="dvnum reveal" style="--i:1">04</div>
+        <div class="dvtext">
+          <div class="dvverb reveal" style="--i:2">Evaluar</div>
+          <div class="oe4-core reveal" style="--i:3">la <b>eficacia, eficiencia y satisfacción de uso</b> del prototipo implementado</div>
+          <div class="oe4-label reveal" style="--i:4">tres dimensiones de evaluación</div>
+          <div class="oe4-components reveal" style="--i:5">
+            <span class="oe4-chip">Eficacia · casos de aceptación</span>
+            <span class="oe4-chip">Eficiencia · tiempos cronometrados</span>
+            <span class="oe4-chip">Satisfacción · escala SUS</span>
+          </div>
+          <div class="oe4-purpose reveal" style="--i:6">con comparación <b>antes/después</b> y piloto con la <b>administradora de Lubriauto Sur</b>.</div>
+        </div>
+      </div>
+      <div class="stepper reveal" style="--i:7">
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Diagnosticar</div></div>
+          <div class="rail on"></div>
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Diseñar</div></div>
+          <div class="rail on"></div>
+          <div class="step done"><div class="dot">&#10003;</div><div class="slab">Desarrollar</div></div>
+          <div class="rail on"></div>
+          <div class="step active"><div class="dot">4</div><div class="slab">Evaluar</div></div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La evaluación responde al cuarto objetivo, desde tres dimensiones. La primera es la eficacia funcional. Se ejecutaron once casos de aceptación sobre el entorno desplegado: ocho cumplieron sin observaciones, tres cumplieron con observaciones menores y ninguno falló. Además se verificaron requisitos funcionales, control por roles, consulta pública y aceptación global del prototipo.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Resultados · objetivo 4</div><h2 class="reveal" style="--i:0">Eficacia: 11 casos, 0 fallos</h2></div>
+      <div class="body result-body">
+        <div class="result-layout">
+          <div class="result-primary reveal" style="--i:1">
+            <div class="result-label">Pruebas de aceptación</div>
+            <div class="score-line"><span class="score-main ok"><span data-count="11">0</span></span><span class="score-unit">casos</span></div>
+            <div class="score-caption"><b>0 casos fallidos</b> en los flujos evaluados sobre el entorno desplegado.</div>
+            <div class="mini-stats">
+              <div class="mini-stat"><div class="n ok"><span data-count="8">0</span></div><div class="t">Cumple</div></div>
+              <div class="mini-stat"><div class="n wn"><span data-count="3">0</span></div><div class="t">Con observación</div></div>
+              <div class="mini-stat"><div class="n gy"><span data-count="0">0</span></div><div class="t">No cumple</div></div>
+            </div>
+          </div>
+          <div class="result-panel reveal" style="--i:2">
+            <div class="panel-title">Cobertura verificada</div>
+            <div class="evidence-grid">
+              <div class="evidence-item"><b>8 requisitos funcionales</b><span>Verificados al menos una vez.</span></div>
+              <div class="evidence-item"><b>Roles y permisos</b><span>ADMIN, CONSULTA y acceso público.</span></div>
+              <div class="evidence-item"><b>Consulta por placa</b><span>Historial básico sin datos sensibles.</span></div>
+              <div class="evidence-item"><b>Aceptación global</b><span>Validación de uso operativo.</span></div>
+            </div>
+            <div class="panel-title">Mejoras no bloqueantes</div>
+            <div class="obs-list">
+              <div class="obs-row"><div class="k">Orden</div><div class="v">Asociar insumos de forma más automática.</div></div>
+              <div class="obs-row"><div class="k">Consulta</div><div class="v">Ampliar la información visible al propietario.</div></div>
+              <div class="obs-row"><div class="k">Reportes</div><div class="v">Hacer más evidente la acción de filtrar.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="result-foot reveal" style="--i:4; margin-top:auto"><b>Alcance:</b> piloto con la administradora, caso controlado y entorno de demostración; resultados contextuales.</div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La segunda dimensión es la eficiencia. Cronometré cuatro tareas, antes y con el prototipo. En total bajaron de seiscientos a trescientos noventa y cinco segundos: una reducción cercana al treinta y cuatro por ciento. La mejora se concentra en historial, orden y alerta. El indicador fue la excepción: tomó cuarenta segundos más, porque el reporte exige filtrar, mientras que antes se daba una cifra aproximada desde la operación manual. Es una corrida por escenario, así que es una tendencia observada, no una medida concluyente.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Resultados · objetivo 4</div><h2 class="reveal" style="--i:0">Eficiencia: 600 s → 395 s</h2></div>
+      <div class="body result-body">
+        <div class="result-layout">
+          <div class="result-primary reveal" style="--i:1">
+            <div class="result-label">Comparación cronometrada</div>
+            <div class="score-line"><span class="score-main ok">−<span data-count="34">0</span>%</span></div>
+            <div class="score-caption"><b>−205 segundos</b> en total: de <b>600 s</b> antes a <b>395 s</b> con el prototipo.</div>
+            <div class="mini-stats">
+              <div class="mini-stat"><div class="n gy">600</div><div class="t">Antes</div></div>
+              <div class="mini-stat"><div class="n ok">395</div><div class="t">Prototipo</div></div>
+              <div class="mini-stat"><div class="n ok">−205</div><div class="t">Diferencia</div></div>
+            </div>
+          </div>
+          <div class="result-panel reveal" style="--i:2">
+            <div class="panel-title">Escenarios medidos</div>
+            <div class="time-list">
+              <div class="time-row"><div class="nm">Historial del vehículo</div><div class="flow">160 → 75 s</div><div class="delta ok">−85 s</div></div>
+              <div class="time-row"><div class="nm">Orden de servicio</div><div class="flow">200 → 140 s</div><div class="delta ok">−60 s</div></div>
+              <div class="time-row"><div class="nm">Alerta de mantenimiento</div><div class="flow">160 → 60 s</div><div class="delta ok">−100 s</div></div>
+              <div class="time-row"><div class="nm">Indicador operativo</div><div class="flow">80 → 120 s</div><div class="delta wn">+40 s</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="result-foot reveal" style="--i:4; margin-top:auto"><b>Lectura:</b> tres tareas reducen tiempo; el indicador aumenta porque el reporte exige filtrar. Es una tendencia observada, no una medición concluyente.</div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="La tercera dimensión es la satisfacción, medida con la escala SUS. El puntaje fue ochenta y cinco sobre cien. El cálculo salió de treinta y cuatro puntos de contribución sobre cuarenta, multiplicados por dos coma cinco. Ese valor se ubica en una banda favorable por encima de la referencia de sesenta y ocho. En el comentario abierto, la usuaria calificó el prototipo como muy útil y expresó interés en seguir probándolo. La lectura se mantiene contextual porque corresponde a una sola participante.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Resultados · objetivo 4</div><h2 class="reveal" style="--i:0">Satisfacción: SUS 85</h2></div>
+      <div class="body result-body">
+        <div class="result-layout">
+          <div class="result-primary reveal" style="--i:1">
+            <div class="result-label">Escala SUS</div>
+            <div class="score-line"><span class="score-main"><span data-count="85">0</span></span><span class="score-unit">/ 100</span></div>
+            <div class="score-caption">Puntaje en <b>banda favorable</b>, por encima del umbral de referencia de 68.</div>
+            <div class="sus-scale" aria-label="Escala SUS con puntaje 85 y umbral 68">
+              <div class="sus-track"><div class="sus-fill"></div><div class="sus-threshold"><span>68</span></div></div>
+              <div class="sus-mark"><span>0</span><span>100</span></div>
+            </div>
+          </div>
+          <div class="result-panel reveal" style="--i:2">
+            <div class="panel-title">Cálculo del instrumento</div>
+            <div class="calc-grid">
+              <div class="calc-card"><div class="v">17</div><div class="t">Contribución impares</div></div>
+              <div class="calc-card"><div class="v">17</div><div class="t">Contribución pares</div></div>
+              <div class="calc-card"><div class="v">34 / 40</div><div class="t">Suma de contribuciones</div></div>
+              <div class="calc-card"><div class="v">× 2,5</div><div class="t">Conversión SUS</div></div>
+            </div>
+            <div class="panel-title">Comentario abierto</div>
+            <div class="feedback">La usuaria calificó el prototipo como <b>muy útil</b> y expresó interés en seguir probándolo en operación real.</div>
+          </div>
+        </div>
+        <div class="result-foot reveal" style="--i:4; margin-top:auto"><b>Alcance:</b> SUS refleja la percepción de la administradora; no generaliza a otros usuarios o contextos.</div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="Con esa evidencia vuelvo al inicio. El objetivo general se logró como prototipo: la información que antes estaba dispersa entre libreta, Word y DOCE ahora se articula en una sola plataforma para historial, órdenes, mantenimiento preventivo e indicadores. El objetivo uno se cumplió con diagnóstico y requisitos; el dos, con arquitectura, modelo y seguridad; el tres, con los módulos desplegados; y el cuatro, con UAT, tiempos y SUS. La conclusión se lee dentro del alcance declarado: prototipo validado en Lubriauto Sur, no operación productiva generalizable.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Cierre</div><h2 class="reveal" style="--i:0">Objetivo general logrado como prototipo</h2></div>
+      <div class="body" style="padding-top:18px; gap:18px">
+        <div class="s23-layout">
+          <div class="s23-goals">
+            <div class="s23-goal reveal" style="--i:1"><div class="ck">✓</div><div><div class="t">OE1 · Diagnosticar</div><div class="e">Proceso AS-IS triangulado y requisitos derivados del caso real.</div></div></div>
+            <div class="s23-goal reveal" style="--i:2"><div class="ck">✓</div><div><div class="t">OE2 · Diseñar</div><div class="e">Arquitectura por capas, modelo relacional y control de acceso por roles.</div></div></div>
+            <div class="s23-goal reveal" style="--i:3"><div class="ck">✓</div><div><div class="t">OE3 · Desarrollar</div><div class="e">Módulos funcionales construidos en cuatro sprints y desplegados por HTTPS.</div></div></div>
+            <div class="s23-goal reveal" style="--i:4"><div class="ck">✓</div><div><div class="t">OE4 · Evaluar</div><div class="e">11 casos sin fallos, 600 s → 395 s y SUS 85 en el piloto.</div></div></div>
+          </div>
+          <div class="s23-right reveal" style="--i:5">
+            <div class="s23-outcome">
+              <div class="label">Conclusión principal</div>
+              <div class="headline">El prototipo integra en una sola plataforma el <b>historial</b>, las <b>órdenes</b>, el <b>mantenimiento preventivo</b> y los <b>indicadores operativos</b> de Lubriauto Sur.</div>
+              <div class="s23-chips">
+                <div class="s23-chip">Historial</div>
+                <div class="s23-chip">Órdenes</div>
+                <div class="s23-chip">Mantenimiento</div>
+                <div class="s23-chip">Indicadores</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide" data-notes="El cierre separa recomendaciones de continuidad. En recomendaciones destaco uso diario del sistema, soporte administrativo para DOCE y ampliación de validación. En trabajos futuros presento mejoras de usabilidad, integraciones y reportes, producción y escalamiento. Estas líneas se leen como continuidad del prototipo, no como funcionalidades ya implementadas.">
+      <div class="accent-top"></div>
+      <div class="head"><div class="kicker reveal" style="--i:0">Cierre</div><h2 class="reveal" style="--i:0">Recomendaciones y trabajos futuros</h2></div>
+      <div class="body s24-body">
+        <div class="s24-grid">
+          <div class="s24-col reveal" style="--i:1">
+            <div class="s24-head"><h3>Recomendaciones</h3><span>del piloto</span></div>
+            <div class="s24-item"><div class="t">Uso diario controlado</div><div class="d">Registrar clientes, vehículos y órdenes directamente en el sistema.</div></div>
+            <div class="s24-item"><div class="t">Base administrativa para DOCE</div><div class="d">Usar órdenes cerradas como soporte para DOCE y reducir transcripción.</div></div>
+            <div class="s24-item"><div class="t">Más validación</div><div class="d">Repetir UAT, tiempos y SUS con más usuarios, escenarios y talleres.</div></div>
+          </div>
+          <div class="s24-col accent reveal" style="--i:2">
+            <div class="s24-head"><h3>Trabajos futuros</h3><span>Cap. VIII</span></div>
+            <div class="s24-item"><div class="t">Mejoras de usabilidad</div><div class="d">Servicios con productos, PDF de orden, filtros y consulta pública.</div></div>
+            <div class="s24-item"><div class="t">Integraciones y reportes</div><div class="d">Facturación electrónica, inventario, exportación y métricas adicionales.</div></div>
+            <div class="s24-item"><div class="t">Producción y escalamiento</div><div class="d">Multiempresa, app móvil, protección de consulta pública y entorno productivo.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="puce-mark" aria-label="PUCE"></span><span class="pageno"></span></div>
+    </section>
+
+    <section class="slide closing" data-notes="Gracias. Quedo atento a sus preguntas.">
+      <div class="accent-top"></div>
+      <div class="close-main">
+        <h2 class="reveal" style="--i:0">Gracias</h2>
+        <div class="close-sub reveal" style="--i:1">Quedo atento a sus preguntas.</div>
+      </div>
+      <div class="close-logos">
+        <img class="reveal" style="--i:2" src="assets/logos/puce-80anos.png" alt="PUCE 80 años">
+        <img class="reveal" style="--i:2" src="assets/logos/lubriauto-principal.png" alt="Lubriauto Sur">
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="hint" id="hint">← →  navegar · N notas · F pantalla completa</div>
+<div class="notes" id="notes"></div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage');
+const progress=document.getElementById('progress');
+const notesEl=document.getElementById('notes');
+const hint=document.getElementById('hint');
+let idx=0, notesOpen=false;
+
+slides.forEach((s,i)=>{ const p=s.querySelector('.pageno'); if(p) p.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0'); });
+
+function fit(){ const s=Math.min(window.innerWidth/1280, window.innerHeight/720); stage.style.transform=`translate(-50%,-50%) scale(${s})`; }
+window.addEventListener('resize', fit); fit();
+
+const isStatic=location.search.indexOf('static')>=0;
+if(isStatic) document.getElementById('deck').classList.add('nofx');
+function countUp(slide){
+  slide.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseFloat(el.dataset.count), dec=(el.dataset.dec|0);
+    if(isStatic){ el.textContent=target.toFixed(dec); return; }
+    const dur=900, t0=performance.now();
+    (function tick(t){ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=(target*e).toFixed(dec); if(p<1) requestAnimationFrame(tick); else el.textContent=target.toFixed(dec); })(t0);
+  });
+}
+function show(n){
+  idx=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('is-active', i===idx));
+  progress.style.width=((idx+1)/slides.length*100)+'%';
+  if(notesOpen) renderNotes();
+  countUp(slides[idx]);
+}
+function renderNotes(){ notesEl.innerHTML='<b>Nota del orador · lámina '+(idx+1)+'</b><br>'+(slides[idx].dataset.notes||'—'); }
+function toggleNotes(){ notesOpen=!notesOpen; notesEl.classList.toggle('open',notesOpen); if(notesOpen) renderNotes(); }
+
+document.addEventListener('keydown', e=>{
+  const interactive=e.target.closest&&e.target.closest('a,button,input,textarea,select');
+  if(interactive&&(e.key===' '||e.key==='Enter')) return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ show(idx+1); e.preventDefault(); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ show(idx-1); }
+  else if(e.key==='Home'){ show(0); } else if(e.key==='End'){ show(slides.length-1); }
+  else if(e.key==='n'||e.key==='N'){ toggleNotes(); }
+  else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+});
+document.getElementById('deck').addEventListener('click', e=>{
+  if(e.target.closest&&e.target.closest('a,button')) return;
+  show(idx+1);
+});
+
+const start=parseInt((location.hash||'').slice(1))||1;
+show(start-1);
+setTimeout(()=>{ hint.style.opacity='0'; }, 4500);
+</script>
+</body>
+</html>
